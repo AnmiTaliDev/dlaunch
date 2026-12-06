@@ -480,6 +480,7 @@ static void draw_header(App *app)
         if (ui_button(ui_id("tab", i), (SDL_FRect){ x, 0, w, 54 }, tab_labels[i], BUTTON_TAB, ICON_NONE, app->tab == (Tab)i, true)) {
             app->tab = (Tab)i;
             app->tab_scroll.offset = 0;
+            app->notice_open = false;
             app->renaming = false;
         }
         x += w + 4;

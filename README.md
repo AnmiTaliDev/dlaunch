@@ -17,7 +17,7 @@ cmake --build build
 sudo cmake --install build
 ```
 
-To run from the build tree without installing, start `build/dlaunch` from the source checkout. Fonts are found in `assets/fonts` next to the build directory, in `share/dlaunch/fonts` of the install prefix, or in the directory set by `DLAUNCH_FONT_DIR`.
+To run from the build tree without installing, start `build/dlaunch` from the source checkout. Fonts are found in `assets/fonts` next to the build directory, in `share/dlaunch/fonts` of the install prefix, or in the directory set by `DLAUNCH_FONT_DIR`. License texts shown in Settings are read from the `licenses` directory next to the fonts directory.
 
 ## Source ports
 
@@ -45,8 +45,10 @@ Settings and profiles are stored in `$XDG_DATA_HOME/dlaunch` (`~/.local/share/dl
 
 ## Acknowledgments
 
-- [IBM Plex Sans](https://github.com/IBM/plex), [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) and [Pixelify Sans](https://github.com/eifetx/Pixelify-Sans), distributed under the SIL Open Font License 1.1. License texts are in `assets/fonts`.
-- [SDL](https://libsdl.org) and [SDL_ttf](https://github.com/libsdl-org/SDL_ttf).
+- [IBM Plex Sans](https://github.com/IBM/plex), [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) and [Pixelify Sans](https://github.com/eifetx/Pixelify-Sans), distributed under the SIL Open Font License 1.1.
+- [SDL](https://libsdl.org) and [SDL_ttf](https://github.com/libsdl-org/SDL_ttf) under the zlib license, [FreeType](https://freetype.org) under the FreeType License and [HarfBuzz](https://github.com/harfbuzz/harfbuzz) under the Old MIT license, used through SDL_ttf.
+
+License texts are in `assets/licenses`.
 
 ## License
 

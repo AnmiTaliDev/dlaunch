@@ -36,6 +36,7 @@ add_executable(dlaunch
     src/view_ports.c
     src/view_demos.c
     src/view_settings.c
+    src/notices.c
 )
 
 target_compile_definitions(dlaunch PRIVATE
@@ -51,4 +52,5 @@ target_link_libraries(dlaunch PRIVATE SDL3::SDL3 SDL3_ttf::SDL3_ttf)
 
 install(TARGETS dlaunch RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(DIRECTORY assets/fonts/ DESTINATION ${CMAKE_INSTALL_DATADIR}/dlaunch/fonts)
+install(DIRECTORY assets/licenses/ DESTINATION ${CMAKE_INSTALL_DATADIR}/dlaunch/licenses)
 install(FILES data/dlaunch.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)

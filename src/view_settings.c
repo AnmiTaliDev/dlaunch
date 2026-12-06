@@ -1,5 +1,7 @@
 #include "app.h"
 
+#include "notices.h"
+
 #include <SDL3_ttf/SDL_ttf.h>
 
 static float option_row(SDL_FRect r, Uint64 id, bool *value, const char *label, const char *detail, bool *changed)
@@ -17,16 +19,6 @@ static float option_row(SDL_FRect r, Uint64 id, bool *value, const char *label, 
     ui_text(FONT_SMALL, (SDL_FRect){ r.x + 50, r.y + 30, r.w - 64, 16 }, detail, COLOR_TEXT3, ALIGN_LEFT);
     return 56 + 4;
 }
-
-static const struct {
-    const char *name;
-    const char *license;
-    const char *copyright;
-} notices[] = {
-    { "IBM Plex Sans", "SIL OFL 1.1", "Copyright 2017 IBM Corp. with Reserved Font Name \"Plex\"" },
-    { "JetBrains Mono", "SIL OFL 1.1", "Copyright 2020 The JetBrains Mono Project Authors" },
-    { "Pixelify Sans", "SIL OFL 1.1", "Copyright 2021 The Pixelify Sans Project Authors" },
-};
 
 static float draw_about(App *app, float x, float y, float w)
 {
@@ -49,26 +41,19 @@ static float draw_about(App *app, float x, float y, float w)
 
     ui_caption((SDL_FRect){ x, y, w, 24 }, "Notices", COLOR_TEXT2, ALIGN_LEFT);
     y += 32;
-    for (size_t i = 0; i < SDL_arraysize(notices); i++) {
-        SDL_FRect row = { x, y, w, 52 };
-        ui_fill(row, COLOR_PANEL);
-        ui_text(FONT_BODY, (SDL_FRect){ x + 14, y + 6, w - 160, 20 }, notices[i].name, COLOR_TEXT, ALIGN_LEFT);
-        ui_text(FONT_SMALL, (SDL_FRect){ x + 14, y + 29, w - 28, 16 }, notices[i].copyright, COLOR_TEXT3, ALIGN_LEFT);
-        ui_text(FONT_MONO_SMALL, (SDL_FRect){ x + 14, y + 6, w - 28, 20 }, notices[i].license, COLOR_TEXT2, ALIGN_RIGHT);
-        y += 52 + 4;
-    }
+    y = notices_list(app, x, y, w);
     ui_text_wrapped(FONT_SMALL, (SDL_FRect){ x, y + 4, w, 32 },
-                    "dlaunch uses SDL and SDL_ttf under the zlib license. The full font license texts are in the fonts folder.",
+                    "dlaunch is free software under the GNU General Public License, version 3 or later. The components above are used under their own licenses.",
                     COLOR_TEXT3, 2, 16);
-    y += 4 + 32 + 8;
-    if (ui_button(ui_id("open-licenses", 0), (SDL_FRect){ x, y, 220, 40 }, "Open licenses", BUTTON_RAISED, ICON_FOLDER, false,
-                  fonts_dir()[0] != '\0'))
-        app_open_folder(app, fonts_dir());
-    return y + 40;
+    return y + 4 + 32;
 }
 
 void view_settings(App *app, SDL_FRect area)
 {
+    if (app->notice_open) {
+        notices_view(app, area);
+        return;
+    }
     float off = ui_scroll_begin(ui_id("settings", 0), &app->tab_scroll, area);
     float w = SDL_min(area.w - 64, 800.0f);
     float x = area.x + (area.w - w) / 2;

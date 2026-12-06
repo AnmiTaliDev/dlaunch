@@ -59,6 +59,8 @@ typedef struct {
     ScrollState main_scroll;
     ScrollState side_scroll;
     ScrollState tab_scroll;
+    bool notice_open;
+    int notice_index;
 } App;
 
 bool app_init(App *app, SDL_Window *window, SDL_Renderer *renderer);
