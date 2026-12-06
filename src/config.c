@@ -42,6 +42,8 @@ static void on_entry(void *userdata, const char *section, const char *key, const
             c->quit_after_launch = ini_parse_bool(value);
         else if (SDL_strcmp(key, "write_levelstat") == 0)
             c->write_levelstat = ini_parse_bool(value);
+        else if (SDL_strcmp(key, "install_declined") == 0)
+            c->install_declined = ini_parse_bool(value);
         else if (SDL_strcmp(key, "last_profile") == 0)
             str_copy(c->last_profile, sizeof(c->last_profile), value);
     }
@@ -72,6 +74,7 @@ bool config_save(const Config *config)
     ini_bool(&w, "minimize_while_running", config->minimize_while_running);
     ini_bool(&w, "quit_after_launch", config->quit_after_launch);
     ini_bool(&w, "write_levelstat", config->write_levelstat);
+    ini_bool(&w, "install_declined", config->install_declined);
     ini_str(&w, "last_profile", config->last_profile);
 
     ini_section(&w, "iwad_dirs");

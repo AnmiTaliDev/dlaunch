@@ -20,6 +20,10 @@ sudo meson install -C build
 
 To run from the build tree without installing, start `build/dlaunch` from the source checkout. Fonts are found in `assets/fonts` next to the build directory, in `share/dlaunch/fonts` of the install prefix, or in the directory set by `DLAUNCH_FONT_DIR`. License texts shown in Settings are read from the `licenses` directory next to the fonts directory.
 
+## Portable install
+
+A build installed with `meson install --prefix <dir>` into a directory outside `/usr`, `/opt`, `/nix`, `/app`, `/snap` and `~/.local` can be archived and run from anywhere. On first start dlaunch offers to install itself for the current user: the program goes to `~/.local/bin`, fonts and licenses to `~/.local/share/dlaunch`, and the icon and desktop entry to `~/.local/share`. The offer is not shown for package manager installs or when started from a build directory. After Skip, it stays available in Settings. Linux only.
+
 ## Source ports
 
 On first start dlaunch searches `PATH` for known ports. Other executables can be added on the Ports tab. Each port belongs to a family that decides which flags are passed.

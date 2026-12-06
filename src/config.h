@@ -12,6 +12,7 @@ typedef struct {
     bool minimize_while_running;
     bool quit_after_launch;
     bool write_levelstat;
+    bool install_declined;
     char last_profile[64];
 } Config;
 

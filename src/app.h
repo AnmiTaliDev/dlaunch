@@ -23,7 +23,8 @@ typedef enum {
     MODAL_DELETE_PROFILE,
     MODAL_DELETE_DEMO,
     MODAL_REMOVE_PORT,
-    MODAL_QUIT_RUNNING
+    MODAL_QUIT_RUNNING,
+    MODAL_INSTALL
 } ModalKind;
 
 typedef struct {

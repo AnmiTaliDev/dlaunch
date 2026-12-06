@@ -1,4 +1,5 @@
 #include "app.h"
+#include "install.h"
 #include "titlebar.h"
 #include "wad.h"
 
@@ -357,6 +358,8 @@ bool app_init(App *app, SDL_Window *window, SDL_Renderer *renderer)
     }
     int index = profiles_index_of(&app->profiles, app->config.last_profile);
     app_select(app, index >= 0 ? index : 0);
+    if (!app->config.install_declined && install_available())
+        app->modal = MODAL_INSTALL;
     return true;
 }
 
@@ -549,6 +552,10 @@ static void draw_modal(App *app)
         str_copy(title, sizeof(title), "Game is running");
         str_copy(body, sizeof(body), "The game will be closed first, then dlaunch will quit.");
         break;
+    case MODAL_INSTALL:
+        str_copy(title, sizeof(title), "Install dlaunch");
+        str_copy(body, sizeof(body), "Install dlaunch for the current user and add it to the application menu?");
+        break;
     case MODAL_NONE:
         break;
     }
@@ -557,8 +564,15 @@ static void draw_modal(App *app)
 
     SDL_FRect cancel = { r.x + r.w - 24 - 160 - 8 - 120, r.y + r.h - 24 - 40, 120, 40 };
     SDL_FRect confirm = { r.x + r.w - 24 - 160, r.y + r.h - 24 - 40, 160, 40 };
-    const char *confirm_label = app->modal == MODAL_QUIT_RUNNING ? "Stop and quit" : "Delete";
-    bool do_cancel = ui_button(ui_id("modal-cancel", 0), cancel, "Cancel", BUTTON_RAISED, ICON_NONE, false, true) || ui.key_escape;
+    const char *confirm_label = "Delete";
+    const char *cancel_label = "Cancel";
+    if (app->modal == MODAL_QUIT_RUNNING)
+        confirm_label = "Stop and quit";
+    if (app->modal == MODAL_INSTALL) {
+        confirm_label = "Install";
+        cancel_label = "Skip";
+    }
+    bool do_cancel = ui_button(ui_id("modal-cancel", 0), cancel, cancel_label, BUTTON_RAISED, ICON_NONE, false, true) || ui.key_escape;
     bool do_confirm = ui_button(ui_id("modal-ok", 0), confirm, confirm_label, BUTTON_RAISED, ICON_NONE, true, true) || ui.key_enter;
     ui_modal_end();
 
@@ -598,11 +612,27 @@ static void draw_modal(App *app)
                 app->quit = true;
             }
             break;
+        case MODAL_INSTALL: {
+            char target[PATH_LEN];
+            char error[512];
+            if (install_run(target, sizeof(target), error, sizeof(error))) {
+                char shown[PATH_LEN];
+                path_shorten_home(shown, sizeof(shown), target);
+                app_status(app, false, "Installed to %s", shown);
+            } else {
+                app_status(app, true, "%s", error);
+            }
+            break;
+        }
         case MODAL_NONE:
             break;
         }
         app->modal = MODAL_NONE;
     } else if (do_cancel) {
+        if (app->modal == MODAL_INSTALL) {
+            app->config.install_declined = true;
+            app_save_config(app);
+        }
         app->modal = MODAL_NONE;
     }
 }

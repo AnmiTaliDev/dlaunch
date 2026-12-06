@@ -1,5 +1,6 @@
 #include "app.h"
 
+#include "install.h"
 #include "notices.h"
 
 #include <SDL3_ttf/SDL_ttf.h>
@@ -85,6 +86,15 @@ void view_settings(App *app, SDL_FRect area)
                     "Settings, profiles, saves, demos and level statistics are stored here. Each profile has its own folder.",
                     COLOR_TEXT3, 2, 16);
     y += 32 + 28;
+
+    if (install_available()) {
+        ui_caption((SDL_FRect){ x, y, w, 24 }, "Installation", COLOR_TEXT2, ALIGN_LEFT);
+        y += 32;
+        ui_text(FONT_BODY, (SDL_FRect){ x, y, w - 240, 40 }, "Running from a portable folder", COLOR_TEXT2, ALIGN_LEFT);
+        if (ui_button(ui_id("install", 0), (SDL_FRect){ x + w - 220, y, 220, 40 }, "Install for this user", BUTTON_RAISED, ICON_NONE, false, true))
+            app->modal = MODAL_INSTALL;
+        y += 40 + 28;
+    }
 
     ui_caption((SDL_FRect){ x, y, w, 24 }, "Keyboard", COLOR_TEXT2, ALIGN_LEFT);
     y += 32;

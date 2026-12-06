@@ -38,6 +38,7 @@ sources = files(
     'src/view_demos.c',
     'src/view_settings.c',
     'src/notices.c',
+    'src/install.c',
 )
 
 executable(
