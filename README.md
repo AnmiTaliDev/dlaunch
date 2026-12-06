@@ -1,6 +1,6 @@
 # dlaunch
 
-Launcher for Doom source ports with per-profile IWAD, mod load order, launch options, saves, demos and level statistics.
+Launcher for Doom source ports.
 
 ## Dependencies
 

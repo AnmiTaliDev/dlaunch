@@ -18,6 +18,7 @@ bool fonts_init(SDL_Renderer *renderer, float scale);
 bool fonts_set_scale(float scale);
 void fonts_shutdown(void);
 const char *fonts_error(void);
+const char *fonts_dir(void);
 
 float font_height(FontId font);
 float text_width(FontId font, const char *text, size_t len);

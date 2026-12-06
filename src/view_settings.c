@@ -1,5 +1,7 @@
 #include "app.h"
 
+#include <SDL3_ttf/SDL_ttf.h>
+
 static float option_row(SDL_FRect r, Uint64 id, bool *value, const char *label, const char *detail, bool *changed)
 {
     SDL_FRect hit = { r.x, r.y, r.w, 56 };
@@ -14,6 +16,55 @@ static float option_row(SDL_FRect r, Uint64 id, bool *value, const char *label, 
     ui_text(FONT_BODY, (SDL_FRect){ r.x + 50, r.y + 8, r.w - 64, 20 }, label, COLOR_TEXT, ALIGN_LEFT);
     ui_text(FONT_SMALL, (SDL_FRect){ r.x + 50, r.y + 30, r.w - 64, 16 }, detail, COLOR_TEXT3, ALIGN_LEFT);
     return 56 + 4;
+}
+
+static const struct {
+    const char *name;
+    const char *license;
+    const char *copyright;
+} notices[] = {
+    { "IBM Plex Sans", "SIL OFL 1.1", "Copyright 2017 IBM Corp. with Reserved Font Name \"Plex\"" },
+    { "JetBrains Mono", "SIL OFL 1.1", "Copyright 2020 The JetBrains Mono Project Authors" },
+    { "Pixelify Sans", "SIL OFL 1.1", "Copyright 2021 The Pixelify Sans Project Authors" },
+};
+
+static float draw_about(App *app, float x, float y, float w)
+{
+    ui_caption((SDL_FRect){ x, y, w, 24 }, "About", COLOR_TEXT2, ALIGN_LEFT);
+    y += 32;
+    ui_text(FONT_PIXEL_LARGE, (SDL_FRect){ x, y, w, 32 }, "dlaunch", COLOR_TEXT, ALIGN_LEFT);
+    ui_text(FONT_MONO_SMALL, (SDL_FRect){ x, y, w, 32 }, "v" DLAUNCH_VERSION, COLOR_TEXT3, ALIGN_RIGHT);
+    y += 36;
+    ui_text(FONT_BODY, (SDL_FRect){ x, y, w, 24 }, "Launcher for Doom source ports.", COLOR_TEXT2, ALIGN_LEFT);
+    y += 28;
+    ui_text(FONT_BODY, (SDL_FRect){ x, y, w, 24 }, "Licensed under GPL-3.0-or-later.", COLOR_TEXT2, ALIGN_LEFT);
+    y += 28;
+    int sdl = SDL_GetVersion();
+    int ttf = TTF_Version();
+    char libs[128];
+    SDL_snprintf(libs, sizeof(libs), "SDL %d.%d.%d, SDL_ttf %d.%d.%d", SDL_VERSIONNUM_MAJOR(sdl), SDL_VERSIONNUM_MINOR(sdl),
+                 SDL_VERSIONNUM_MICRO(sdl), SDL_VERSIONNUM_MAJOR(ttf), SDL_VERSIONNUM_MINOR(ttf), SDL_VERSIONNUM_MICRO(ttf));
+    ui_text(FONT_MONO_SMALL, (SDL_FRect){ x, y, w, 20 }, libs, COLOR_TEXT3, ALIGN_LEFT);
+    y += 20 + 28;
+
+    ui_caption((SDL_FRect){ x, y, w, 24 }, "Notices", COLOR_TEXT2, ALIGN_LEFT);
+    y += 32;
+    for (size_t i = 0; i < SDL_arraysize(notices); i++) {
+        SDL_FRect row = { x, y, w, 52 };
+        ui_fill(row, COLOR_PANEL);
+        ui_text(FONT_BODY, (SDL_FRect){ x + 14, y + 6, w - 160, 20 }, notices[i].name, COLOR_TEXT, ALIGN_LEFT);
+        ui_text(FONT_SMALL, (SDL_FRect){ x + 14, y + 29, w - 28, 16 }, notices[i].copyright, COLOR_TEXT3, ALIGN_LEFT);
+        ui_text(FONT_MONO_SMALL, (SDL_FRect){ x + 14, y + 6, w - 28, 20 }, notices[i].license, COLOR_TEXT2, ALIGN_RIGHT);
+        y += 52 + 4;
+    }
+    ui_text_wrapped(FONT_SMALL, (SDL_FRect){ x, y + 4, w, 32 },
+                    "dlaunch uses SDL and SDL_ttf under the zlib license. The full font license texts are in the fonts folder.",
+                    COLOR_TEXT3, 2, 16);
+    y += 4 + 32 + 8;
+    if (ui_button(ui_id("open-licenses", 0), (SDL_FRect){ x, y, 220, 40 }, "Open licenses", BUTTON_RAISED, ICON_FOLDER, false,
+                  fonts_dir()[0] != '\0'))
+        app_open_folder(app, fonts_dir());
+    return y + 40;
 }
 
 void view_settings(App *app, SDL_FRect area)
@@ -68,8 +119,7 @@ void view_settings(App *app, SDL_FRect area)
     y += 16;
     ui_text(FONT_SMALL, (SDL_FRect){ x, y, w, 20 }, "Files dropped on the window are added to the selected profile.", COLOR_TEXT3, ALIGN_LEFT);
     y += 20 + 32;
-    ui_text(FONT_MONO_SMALL, (SDL_FRect){ x, y, w, 16 }, "dlaunch " DLAUNCH_VERSION, COLOR_TEXT3, ALIGN_LEFT);
-    y += 16 + 32;
+    y = draw_about(app, x, y, w) + 32;
     ui_scroll_end(&app->tab_scroll, area, y + off - area.y);
 
     if (changed)

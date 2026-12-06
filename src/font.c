@@ -35,6 +35,7 @@ static int cache_count;
 static int cache_cap;
 static Uint64 frame;
 static char error[512];
+static char font_dir[PATH_LEN];
 
 static bool find_font_dir(char *dst, size_t size)
 {
@@ -60,6 +61,11 @@ static bool find_font_dir(char *dst, size_t size)
     return false;
 }
 
+const char *fonts_dir(void)
+{
+    return font_dir;
+}
+
 const char *fonts_error(void)
 {
     return error;
@@ -71,8 +77,8 @@ bool fonts_init(SDL_Renderer *renderer, float scale)
         SDL_snprintf(error, sizeof(error), "TTF_Init failed: %s", SDL_GetError());
         return false;
     }
-    char dir[PATH_LEN];
-    if (!find_font_dir(dir, sizeof(dir))) {
+    char *dir = font_dir;
+    if (!find_font_dir(font_dir, sizeof(font_dir))) {
         SDL_snprintf(error, sizeof(error), "Font files not found. Install dlaunch or set DLAUNCH_FONT_DIR.");
         return false;
     }
