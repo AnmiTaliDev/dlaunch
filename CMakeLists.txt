@@ -31,6 +31,7 @@ add_executable(dlaunch
     src/font.c
     src/ui.c
     src/titlebar.c
+    src/icon.c
     src/view_launch.c
     src/view_library.c
     src/view_ports.c
@@ -53,4 +54,5 @@ target_link_libraries(dlaunch PRIVATE SDL3::SDL3 SDL3_ttf::SDL3_ttf)
 install(TARGETS dlaunch RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(DIRECTORY assets/fonts/ DESTINATION ${CMAKE_INSTALL_DATADIR}/dlaunch/fonts)
 install(DIRECTORY assets/licenses/ DESTINATION ${CMAKE_INSTALL_DATADIR}/dlaunch/licenses)
+install(FILES data/dlaunch.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
 install(FILES data/dlaunch.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)

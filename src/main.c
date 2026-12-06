@@ -1,5 +1,6 @@
 #include "app.h"
 #include "font.h"
+#include "icon.h"
 #include "titlebar.h"
 #include "ui.h"
 
@@ -38,6 +39,7 @@ int main(int argc, char **argv)
 {
     SDL_SetAppMetadata("dlaunch", DLAUNCH_VERSION, NULL);
     SDL_SetHint(SDL_HINT_VIDEO_ALLOW_SCREENSAVER, "1");
+    SDL_SetHint(SDL_HINT_APP_ID, "dlaunch");
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS)) {
         fail("Cannot initialize SDL");
         return 1;
@@ -53,6 +55,7 @@ int main(int argc, char **argv)
     }
     SDL_SetWindowMinimumSize(window, 1200, 680);
     titlebar_init(window);
+    icon_apply(window);
     SDL_SetRenderVSync(renderer, 1);
 
     ui_init(window, renderer);
