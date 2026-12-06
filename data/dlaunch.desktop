@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=dlaunch
+GenericName=Doom Launcher
+Comment=Launcher for Doom source ports
+Exec=dlaunch
+Terminal=false
+Categories=Game;ActionGame;
+Keywords=doom;wad;gzdoom;dsda;launcher;
