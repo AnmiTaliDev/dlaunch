@@ -286,6 +286,25 @@ void ui_icon(IconKind icon, float x, float y, SDL_Color c)
         px(x + 12, y + 5, 2, 8, c);
         px(x + 6, y + 5, 8, 2, c);
         break;
+    case ICON_MINIMIZE:
+        px(x + 3, y + 11, 10, 2, c);
+        break;
+    case ICON_MAXIMIZE:
+        px(x + 3, y + 3, 10, 2, c);
+        px(x + 3, y + 11, 10, 2, c);
+        px(x + 3, y + 3, 2, 10, c);
+        px(x + 11, y + 3, 2, 10, c);
+        break;
+    case ICON_RESTORE:
+        px(x + 3, y + 6, 7, 2, c);
+        px(x + 3, y + 12, 7, 2, c);
+        px(x + 3, y + 6, 2, 8, c);
+        px(x + 8, y + 6, 2, 8, c);
+        px(x + 6, y + 2, 7, 2, c);
+        px(x + 11, y + 2, 2, 8, c);
+        px(x + 6, y + 2, 2, 4, c);
+        px(x + 10, y + 8, 3, 2, c);
+        break;
     }
 }
 

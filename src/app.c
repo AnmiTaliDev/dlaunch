@@ -1,4 +1,5 @@
 #include "app.h"
+#include "titlebar.h"
 #include "wad.h"
 
 #include <stdarg.h>
@@ -464,9 +465,9 @@ void app_handle_event(App *app, const SDL_Event *ev)
 
 static void draw_header(App *app)
 {
-    SDL_FRect bar = { 0, 0, ui.width, 56 };
+    SDL_FRect bar = { 0, 0, ui.width, TITLEBAR_HEIGHT };
     ui_fill(bar, COLOR_BAR);
-    ui_fill((SDL_FRect){ 0, 54, ui.width, 2 }, COLOR_SHADOW);
+    ui_fill((SDL_FRect){ 0, TITLEBAR_HEIGHT - 2, ui.width, 2 }, COLOR_SHADOW);
     float logo_w = ui_text_width(FONT_PIXEL_BOLD, "dlaunch");
     ui_text(FONT_PIXEL_BOLD, (SDL_FRect){ 24, 0, logo_w, 54 }, "dlaunch", COLOR_TEXT, ALIGN_LEFT);
     float x = 24 + logo_w + 32;
@@ -483,7 +484,11 @@ static void draw_header(App *app)
         }
         x += w + 4;
     }
-    float right = ui.width - 24;
+    titlebar_set_interactive(24 + logo_w + 32, x);
+    float controls_left;
+    if (titlebar_controls(&controls_left))
+        app->quit = true;
+    float right = controls_left - 16;
     float avail = right - x - 16;
     bool show_status = app->status[0] && (SDL_GetTicks() - app->status_ticks < 6000 || game_running(&app->game));
     if (show_status && avail > 40) {
@@ -604,6 +609,7 @@ void app_frame(App *app)
         break;
     }
     draw_modal(app);
+    titlebar_draw_border();
     ui_end_frame();
     SDL_RenderPresent(app->renderer);
 }

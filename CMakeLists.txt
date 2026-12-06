@@ -30,6 +30,7 @@ add_executable(dlaunch
     src/dialogs.c
     src/font.c
     src/ui.c
+    src/titlebar.c
     src/view_launch.c
     src/view_library.c
     src/view_ports.c

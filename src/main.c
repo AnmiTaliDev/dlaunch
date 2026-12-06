@@ -1,5 +1,6 @@
 #include "app.h"
 #include "font.h"
+#include "titlebar.h"
 #include "ui.h"
 
 #include <SDL3/SDL.h>
@@ -44,13 +45,14 @@ int main(int argc, char **argv)
 
     SDL_Window *window = NULL;
     SDL_Renderer *renderer = NULL;
-    SDL_WindowFlags flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY | SDL_WINDOW_HIDDEN;
+    SDL_WindowFlags flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_BORDERLESS | SDL_WINDOW_HIGH_PIXEL_DENSITY | SDL_WINDOW_HIDDEN;
     if (!SDL_CreateWindowAndRenderer("dlaunch", 1280, 900, flags, &window, &renderer)) {
         fail("Cannot create window");
         SDL_Quit();
         return 1;
     }
     SDL_SetWindowMinimumSize(window, 1200, 680);
+    titlebar_init(window);
     SDL_SetRenderVSync(renderer, 1);
 
     ui_init(window, renderer);
