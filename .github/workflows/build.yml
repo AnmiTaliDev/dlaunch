@@ -1,0 +1,39 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [gcc, clang]
+    steps:
+      - name: Install dependencies
+        run: pacman -Syu --noconfirm --needed base-devel clang meson ninja pkgconf sdl3 sdl3_ttf desktop-file-utils git
+
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: CC=${{ matrix.compiler }} meson setup build -Dwerror=true
+
+      - name: Build
+        run: meson compile -C build
+
+      - name: Validate desktop entry
+        run: desktop-file-validate data/dlaunch.desktop
+
+      - name: Install
+        run: meson install -C build --destdir "$PWD/stage"
+
+      - name: Check installed files
+        run: |
+          test -x stage/usr/local/bin/dlaunch
+          test -f stage/usr/local/share/dlaunch/fonts/IBMPlexSans.ttf
+          test -f stage/usr/local/share/dlaunch/licenses/SDL3.txt
+          test -f stage/usr/local/share/icons/hicolor/scalable/apps/dlaunch.svg
