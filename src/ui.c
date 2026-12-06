@@ -368,8 +368,18 @@ void ui_text_wrapped(FontId font, SDL_FRect r, const char *text, SDL_Color c, in
             fit--;
         if (fit == 0)
             fit = 1;
-        text_draw(font, lr.x, lr.y + (line_h - font_height(font)) / 2, text + pos, fit, c);
+        size_t shown = fit;
+        if (pos + fit < len && text[pos + fit] != ' ') {
+            size_t space = fit;
+            while (space > 0 && text[pos + space - 1] != ' ')
+                space--;
+            if (space > 0)
+                shown = fit = space;
+        }
+        text_draw(font, lr.x, lr.y + (line_h - font_height(font)) / 2, text + pos, shown, c);
         pos += fit;
+        while (pos < len && text[pos] == ' ')
+            pos++;
     }
 }
 
