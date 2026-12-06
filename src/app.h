@@ -22,7 +22,8 @@ typedef enum {
     MODAL_NONE,
     MODAL_DELETE_PROFILE,
     MODAL_DELETE_DEMO,
-    MODAL_REMOVE_PORT
+    MODAL_REMOVE_PORT,
+    MODAL_QUIT_RUNNING
 } ModalKind;
 
 typedef struct {
@@ -35,6 +36,7 @@ typedef struct {
     Tab tab;
     Game game;
     bool quit;
+    bool quit_pending;
 
     RecordList saves;
     RecordList demos;
@@ -66,6 +68,8 @@ typedef struct {
 bool app_init(App *app, SDL_Window *window, SDL_Renderer *renderer);
 void app_shutdown(App *app);
 void app_frame(App *app);
+void app_request_quit(App *app);
+void app_stop_game(App *app, bool force);
 void app_handle_event(App *app, const SDL_Event *ev);
 void app_poll(App *app);
 bool app_busy(const App *app);

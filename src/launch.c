@@ -281,6 +281,11 @@ bool game_finished(Game *game, int *exit_code, int64_t *seconds)
     return true;
 }
 
+bool game_stop(Game *game, bool force)
+{
+    return game->process && SDL_KillProcess(game->process, force);
+}
+
 bool game_running(const Game *game)
 {
     return game->process != NULL;

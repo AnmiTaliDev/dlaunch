@@ -257,6 +257,23 @@ void app_launch(App *app, LaunchTarget target)
         SDL_MinimizeWindow(app->window);
 }
 
+void app_request_quit(App *app)
+{
+    if (game_running(&app->game))
+        app->modal = MODAL_QUIT_RUNNING;
+    else
+        app->quit = true;
+}
+
+void app_stop_game(App *app, bool force)
+{
+    if (!game_stop(&app->game, force)) {
+        app_status(app, true, "Cannot stop the game: %s", SDL_GetError());
+        return;
+    }
+    app_status(app, false, force ? "Game killed" : "Closing the game");
+}
+
 void app_poll(App *app)
 {
     int code = 0;
@@ -275,6 +292,10 @@ void app_poll(App *app)
         profile_save(p);
     }
     app->records_dirty = true;
+    if (app->modal == MODAL_QUIT_RUNNING)
+        app->modal = MODAL_NONE;
+    if (app->quit_pending)
+        app->quit = true;
     if (app->config.minimize_while_running) {
         SDL_RestoreWindow(app->window);
         SDL_RaiseWindow(app->window);
@@ -421,7 +442,7 @@ static void handle_shortcut(App *app, const SDL_KeyboardEvent *key)
     } else if (ctrl && key->key == SDLK_N) {
         app_new_profile(app);
     } else if (ctrl && key->key == SDLK_Q) {
-        app->quit = true;
+        app_request_quit(app);
     } else if (key->key == SDLK_F2 && app->tab == TAB_LAUNCH && app_profile(app)) {
         app->renaming = true;
         str_copy(app->rename_buf, sizeof(app->rename_buf), app_profile(app)->name);
@@ -488,7 +509,7 @@ static void draw_header(App *app)
     titlebar_set_interactive(24 + logo_w + 32, x);
     float controls_left;
     if (titlebar_controls(&controls_left))
-        app->quit = true;
+        app_request_quit(app);
     float right = controls_left - 16;
     float avail = right - x - 16;
     bool show_status = app->status[0] && (SDL_GetTicks() - app->status_ticks < 6000 || game_running(&app->game));
@@ -524,16 +545,21 @@ static void draw_modal(App *app)
             SDL_snprintf(body, sizeof(body), "%s will be removed from the list. The executable stays on disk.",
                          app->config.ports.items[app->modal_index].name);
         break;
+    case MODAL_QUIT_RUNNING:
+        str_copy(title, sizeof(title), "Game is running");
+        str_copy(body, sizeof(body), "The game will be closed first, then dlaunch will quit.");
+        break;
     case MODAL_NONE:
         break;
     }
     ui_caption((SDL_FRect){ r.x + 24, r.y + 24, r.w - 48, 20 }, title, COLOR_TEXT2, ALIGN_LEFT);
     ui_text_wrapped(FONT_BODY, (SDL_FRect){ r.x + 24, r.y + 56, r.w - 48, 40 }, body, COLOR_TEXT, 2, 20);
 
-    SDL_FRect cancel = { r.x + r.w - 24 - 120 - 8 - 120, r.y + r.h - 24 - 40, 120, 40 };
-    SDL_FRect confirm = { r.x + r.w - 24 - 120, r.y + r.h - 24 - 40, 120, 40 };
+    SDL_FRect cancel = { r.x + r.w - 24 - 160 - 8 - 120, r.y + r.h - 24 - 40, 120, 40 };
+    SDL_FRect confirm = { r.x + r.w - 24 - 160, r.y + r.h - 24 - 40, 160, 40 };
+    const char *confirm_label = app->modal == MODAL_QUIT_RUNNING ? "Stop and quit" : "Delete";
     bool do_cancel = ui_button(ui_id("modal-cancel", 0), cancel, "Cancel", BUTTON_RAISED, ICON_NONE, false, true) || ui.key_escape;
-    bool do_confirm = ui_button(ui_id("modal-ok", 0), confirm, "Delete", BUTTON_RAISED, ICON_NONE, true, true) || ui.key_enter;
+    bool do_confirm = ui_button(ui_id("modal-ok", 0), confirm, confirm_label, BUTTON_RAISED, ICON_NONE, true, true) || ui.key_enter;
     ui_modal_end();
 
     if (do_confirm) {
@@ -562,6 +588,14 @@ static void draw_modal(App *app)
                 portlist_remove(&app->config.ports, app->modal_index);
                 app_save_config(app);
                 app->records_dirty = true;
+            }
+            break;
+        case MODAL_QUIT_RUNNING:
+            if (game_running(&app->game)) {
+                app->quit_pending = true;
+                app_stop_game(app, false);
+            } else {
+                app->quit = true;
             }
             break;
         case MODAL_NONE:

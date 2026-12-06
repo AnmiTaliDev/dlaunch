@@ -18,7 +18,7 @@ static void handle_event(App *app, const SDL_Event *ev)
 {
     switch (ev->type) {
     case SDL_EVENT_QUIT:
-        app->quit = true;
+        app_request_quit(app);
         return;
     case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
     case SDL_EVENT_WINDOW_RESIZED:

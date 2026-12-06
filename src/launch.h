@@ -38,5 +38,6 @@ void args_clear(ArgList *args);
 bool game_start(Game *game, const Profile *profile, const ArgList *args, char *error, size_t error_size);
 bool game_finished(Game *game, int *exit_code, int64_t *seconds);
 bool game_running(const Game *game);
+bool game_stop(Game *game, bool force);
 
 #endif

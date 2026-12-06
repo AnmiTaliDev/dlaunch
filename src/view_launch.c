@@ -677,7 +677,13 @@ void view_launch_footer(App *app, SDL_FRect area)
     bx += copy_w + 24;
     bool running = game_running(&app->game);
     bool ready = p && !problem && !running;
-    const char *label = running ? "Running" : "Play";
-    if (ui_button(ui_id("play", 0), (SDL_FRect){ bx, area.y + 16, play_w, 56 }, label, BUTTON_PRIMARY, running ? ICON_NONE : ICON_PLAY, false, ready))
+    if (running) {
+        float kill_w = 72;
+        if (ui_button(ui_id("stop", 0), (SDL_FRect){ bx, area.y + 16, play_w - kill_w - 8, 56 }, "Stop", BUTTON_PRIMARY, ICON_CLOSE, false, true))
+            app_stop_game(app, false);
+        if (ui_button(ui_id("kill", 0), (SDL_FRect){ bx + play_w - kill_w, area.y + 16, kill_w, 56 }, "Kill", BUTTON_RAISED, ICON_NONE, false, true))
+            app_stop_game(app, true);
+    } else if (ui_button(ui_id("play", 0), (SDL_FRect){ bx, area.y + 16, play_w, 56 }, "Play", BUTTON_PRIMARY, ICON_PLAY, false, ready)) {
         app_launch(app, (LaunchTarget){ LAUNCH_PLAY, NULL });
+    }
 }
