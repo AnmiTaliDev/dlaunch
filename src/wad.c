@@ -213,11 +213,8 @@ const char *wad_kind_tag(const char *path)
     const char *dot = SDL_strrchr(path_basename(path), '.');
     if (!dot || SDL_strlen(dot + 1) == 0 || SDL_strlen(dot + 1) > 4)
         return "FILE";
-    size_t i = 0;
-    for (const char *p = dot + 1; *p; p++)
-        tag[i++] = (char)SDL_toupper((unsigned char)*p);
-    tag[i] = '\0';
-    return tag;
+    SDL_strlcpy(tag, dot + 1, sizeof(tag));
+    return SDL_strupr(tag);
 }
 
 const StrList *wad_maps(const char *path)

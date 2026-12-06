@@ -5,16 +5,17 @@ Launcher for Doom source ports.
 ## Dependencies
 
 - C11 compiler (GCC or Clang)
-- CMake 3.20 or newer
+- Meson 1.0 or newer and Ninja
+- pkg-config
 - SDL3 3.2 or newer
 - SDL3_ttf 3.2 or newer
 
 ## Build
 
 ```sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build
-sudo cmake --install build
+meson setup build
+meson compile -C build
+sudo meson install -C build
 ```
 
 To run from the build tree without installing, start `build/dlaunch` from the source checkout. Fonts are found in `assets/fonts` next to the build directory, in `share/dlaunch/fonts` of the install prefix, or in the directory set by `DLAUNCH_FONT_DIR`. License texts shown in Settings are read from the `licenses` directory next to the fonts directory.
