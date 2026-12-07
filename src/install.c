@@ -52,6 +52,8 @@ static bool copy_dir(const char *from, const char *to)
 
 bool install_available(void)
 {
+    if (SDL_getenv("APPIMAGE"))
+        return false;
     const char *base = SDL_GetBasePath();
     if (!base)
         return false;
