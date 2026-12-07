@@ -1,0 +1,43 @@
+name: release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+env:
+  SDL_TAG: release-3.4.22
+  SDL_TTF_TAG: release-3.2.2
+jobs:
+  appimage:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential cmake ninja-build pkg-config python3-pip git curl file \
+            libfreetype-dev libharfbuzz-dev libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxss-dev \
+            libxfixes-dev libxtst-dev libxkbcommon-dev libwayland-dev wayland-protocols libegl1-mesa-dev libgl1-mesa-dev \
+            libgles2-mesa-dev libdrm-dev libgbm-dev libdbus-1-dev libudev-dev libdecor-0-dev
+          pip3 install --user 'meson>=1.0'
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Build SDL3
+        run: |
+          git clone --depth 1 --branch "$SDL_TAG" https://github.com/libsdl-org/SDL.git sdl
+          cmake -S sdl -B sdl/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr/local -DSDL_TESTS=OFF -DSDL_STATIC=OFF
+          cmake --build sdl/build
+          sudo cmake --install sdl/build
+      - name: Build SDL3_ttf
+        run: |
+          git clone --depth 1 --branch "$SDL_TTF_TAG" https://github.com/libsdl-org/SDL_ttf.git sdl_ttf
+          cmake -S sdl_ttf -B sdl_ttf/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr/local \
+            -DSDLTTF_VENDORED=OFF -DSDLTTF_HARFBUZZ=ON -DSDLTTF_PLUTOSVG=OFF -DSDLTTF_SAMPLES=OFF
+          cmake --build sdl_ttf/build
+          sudo cmake --install sdl_ttf/build
+          sudo ldconfig
+      - name: Build AppImage
+        run: packaging/appimage.sh "${GITHUB_REF_NAME#v}" appimage
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" appimage/dlaunch-*-x86_64.AppImage --title "$GITHUB_REF_NAME" --generate-notes

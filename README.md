@@ -24,6 +24,18 @@ To run from the build tree without installing, start `build/dlaunch` from the so
 
 A build installed with `meson install --prefix <dir>` into a directory outside `/usr`, `/opt`, `/nix`, `/app`, `/snap` and `~/.local` can be archived and run from anywhere. On first start dlaunch offers to install itself for the current user: the program goes to `~/.local/bin`, fonts and licenses to `~/.local/share/dlaunch`, and the icon and desktop entry to `~/.local/share`. The offer is not shown for package manager installs or when started from a build directory. After Skip, it stays available in Settings. Linux only.
 
+## AppImage
+
+Each release on GitHub includes an x86_64 AppImage. It is built on Ubuntu 22.04 with SDL3 and SDL3_ttf bundled and needs glibc 2.35 or newer. The install offer is not shown when running from the AppImage.
+
+To build one locally, with SDL3, SDL3_ttf, Meson and curl installed:
+
+```sh
+packaging/appimage.sh 0.1.0 appimage
+```
+
+The script downloads linuxdeploy into the work directory and writes `dlaunch-0.1.0-x86_64.AppImage` there.
+
 ## Source ports
 
 On first start dlaunch searches `PATH` for known ports. Other executables can be added on the Ports tab. Each port belongs to a family that decides which flags are passed.
