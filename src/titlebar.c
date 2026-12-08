@@ -4,10 +4,14 @@
 
 #define CONTROL_W 46
 #define RESIZE_BORDER 6
+#define DOUBLE_CLICK_NS SDL_MS_TO_NS(500)
+#define SAME_PRESS_NS SDL_MS_TO_NS(30)
 
 static SDL_AtomicInt interactive_from;
 static SDL_AtomicInt interactive_to;
 static SDL_AtomicInt controls_from;
+static SDL_AtomicInt last_hit;
+static Uint64 last_drag_press;
 
 static int to_points(float logical)
 {
@@ -17,7 +21,13 @@ static int to_points(float logical)
     return (int)(logical * ui.scale / density);
 }
 
-static SDL_HitTestResult hit_test(SDL_Window *window, const SDL_Point *p, void *data)
+static bool in_drag_zone(float x, float y)
+{
+    return y < to_points(TITLEBAR_HEIGHT) && x < SDL_GetAtomicInt(&controls_from) &&
+           (x < SDL_GetAtomicInt(&interactive_from) || x >= SDL_GetAtomicInt(&interactive_to));
+}
+
+static SDL_HitTestResult classify(SDL_Window *window, const SDL_Point *p)
 {
     int w = 0;
     int h = 0;
@@ -44,10 +54,53 @@ static SDL_HitTestResult hit_test(SDL_Window *window, const SDL_Point *p, void *
         if (right)
             return SDL_HITTEST_RESIZE_RIGHT;
     }
-    if (p->y < to_points(TITLEBAR_HEIGHT) && p->x < SDL_GetAtomicInt(&controls_from) &&
-        (p->x < SDL_GetAtomicInt(&interactive_from) || p->x >= SDL_GetAtomicInt(&interactive_to)))
+    if (!(SDL_GetWindowFlags(window) & SDL_WINDOW_MAXIMIZED) && in_drag_zone(p->x, p->y))
         return SDL_HITTEST_DRAGGABLE;
     return SDL_HITTEST_NORMAL;
+}
+
+static SDL_HitTestResult hit_test(SDL_Window *window, const SDL_Point *p, void *data)
+{
+    SDL_HitTestResult result = classify(window, p);
+    SDL_SetAtomicInt(&last_hit, (int)result);
+    return result;
+}
+
+static void toggle_maximized(void)
+{
+    if (SDL_GetWindowFlags(ui.window) & SDL_WINDOW_MAXIMIZED)
+        SDL_RestoreWindow(ui.window);
+    else
+        SDL_MaximizeWindow(ui.window);
+}
+
+static void header_press(Uint64 timestamp)
+{
+    if (last_drag_press && timestamp - last_drag_press < SAME_PRESS_NS)
+        return;
+    if (last_drag_press && timestamp - last_drag_press <= DOUBLE_CLICK_NS) {
+        last_drag_press = 0;
+        toggle_maximized();
+        return;
+    }
+    last_drag_press = timestamp;
+}
+
+void titlebar_handle_event(const SDL_Event *ev)
+{
+    if (ev->type == SDL_EVENT_MOUSE_BUTTON_DOWN) {
+        if (ev->button.button == SDL_BUTTON_LEFT && in_drag_zone(ev->button.x, ev->button.y))
+            header_press(ev->common.timestamp);
+        return;
+    }
+    if (ev->type != SDL_EVENT_WINDOW_HIT_TEST)
+        return;
+    const char *driver = SDL_GetCurrentVideoDriver();
+    if (!driver || SDL_strcmp(driver, "x11") != 0)
+        return;
+    bool maximized = (SDL_GetWindowFlags(ui.window) & SDL_WINDOW_MAXIMIZED) != 0;
+    if (maximized || SDL_GetAtomicInt(&last_hit) == SDL_HITTEST_DRAGGABLE)
+        header_press(ev->common.timestamp);
 }
 
 void titlebar_init(SDL_Window *window)
@@ -83,12 +136,8 @@ bool titlebar_controls(float *left)
     SDL_SetAtomicInt(&controls_from, to_points(x));
     if (control(0, x, ICON_MINIMIZE, false))
         SDL_MinimizeWindow(ui.window);
-    if (control(1, x + CONTROL_W, maximized ? ICON_RESTORE : ICON_MAXIMIZE, false)) {
-        if (maximized)
-            SDL_RestoreWindow(ui.window);
-        else
-            SDL_MaximizeWindow(ui.window);
-    }
+    if (control(1, x + CONTROL_W, maximized ? ICON_RESTORE : ICON_MAXIMIZE, false))
+        toggle_maximized();
     return control(2, x + 2 * CONTROL_W, ICON_CLOSE, true);
 }
 

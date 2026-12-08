@@ -3,6 +3,7 @@
 #include "icon.h"
 #include "titlebar.h"
 #include "ui.h"
+#include "window_state.h"
 
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
@@ -27,10 +28,12 @@ static void handle_event(App *app, const SDL_Event *ev)
     case SDL_EVENT_WINDOW_DISPLAY_CHANGED:
         ui_update_metrics();
         fonts_set_scale(ui.scale);
+        app_handle_event(app, ev);
         return;
     default:
         break;
     }
+    titlebar_handle_event(ev);
     ui_handle_event(ev);
     app_handle_event(app, ev);
 }
@@ -53,7 +56,7 @@ int main(int argc, char **argv)
         SDL_Quit();
         return 1;
     }
-    SDL_SetWindowMinimumSize(window, 1200, 680);
+    SDL_SetWindowMinimumSize(window, WINDOW_MIN_W, WINDOW_MIN_H);
     titlebar_init(window);
     icon_apply(window);
     SDL_SetRenderVSync(renderer, 1);
@@ -78,6 +81,7 @@ int main(int argc, char **argv)
         SDL_Quit();
         return 1;
     }
+    window_state_restore(window, &app.config);
     SDL_ShowWindow(window);
 
     while (!app.quit) {

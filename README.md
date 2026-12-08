@@ -58,7 +58,7 @@ Files dropped on the window are added to the selected profile. A dropped IWAD re
 
 ## Data
 
-Settings and profiles are stored in `$XDG_DATA_HOME/dlaunch` (`~/.local/share/dlaunch` by default). Each profile has its own folder with `profile.ini`, `saves/`, `demos/` and the last `levelstat.txt`. The game runs with the profile folder as its working directory.
+Settings and profiles are stored in `$XDG_DATA_HOME/dlaunch` (`~/.local/share/dlaunch` by default). Each profile has its own folder with `profile.ini`, `saves/`, `demos/` and the last `levelstat.txt`. The game runs with the profile folder as its working directory. The window size, position and maximized state are kept in `dlaunch.ini`.
 
 ## Acknowledgments
 

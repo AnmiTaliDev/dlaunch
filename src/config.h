@@ -13,6 +13,12 @@ typedef struct {
     bool quit_after_launch;
     bool write_levelstat;
     bool install_declined;
+    int window_x;
+    int window_y;
+    int window_w;
+    int window_h;
+    bool window_has_pos;
+    bool window_maximized;
     char last_profile[64];
 } Config;
 

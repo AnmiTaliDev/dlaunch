@@ -31,6 +31,7 @@ sources = files(
     'src/font.c',
     'src/ui.c',
     'src/titlebar.c',
+    'src/window_state.c',
     'src/icon.c',
     'src/view_launch.c',
     'src/view_library.c',

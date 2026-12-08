@@ -35,6 +35,19 @@ static void on_entry(void *userdata, const char *section, const char *key, const
     } else if (SDL_strcmp(section, "mod_dirs") == 0 && SDL_strcmp(key, "dir") == 0) {
         if (!strlist_contains(&c->mod_dirs, value))
             strlist_push(&c->mod_dirs, value);
+    } else if (SDL_strcmp(section, "window") == 0) {
+        if (SDL_strcmp(key, "x") == 0) {
+            c->window_x = (int)ini_parse_int(value);
+            c->window_has_pos = true;
+        } else if (SDL_strcmp(key, "y") == 0) {
+            c->window_y = (int)ini_parse_int(value);
+        } else if (SDL_strcmp(key, "width") == 0) {
+            c->window_w = (int)ini_parse_int(value);
+        } else if (SDL_strcmp(key, "height") == 0) {
+            c->window_h = (int)ini_parse_int(value);
+        } else if (SDL_strcmp(key, "maximized") == 0) {
+            c->window_maximized = ini_parse_bool(value);
+        }
     } else if (SDL_strcmp(section, "general") == 0) {
         if (SDL_strcmp(key, "minimize_while_running") == 0)
             c->minimize_while_running = ini_parse_bool(value);
@@ -76,6 +89,17 @@ bool config_save(const Config *config)
     ini_bool(&w, "write_levelstat", config->write_levelstat);
     ini_bool(&w, "install_declined", config->install_declined);
     ini_str(&w, "last_profile", config->last_profile);
+
+    ini_section(&w, "window");
+    if (config->window_has_pos) {
+        ini_int(&w, "x", config->window_x);
+        ini_int(&w, "y", config->window_y);
+    }
+    if (config->window_w > 0 && config->window_h > 0) {
+        ini_int(&w, "width", config->window_w);
+        ini_int(&w, "height", config->window_h);
+    }
+    ini_bool(&w, "maximized", config->window_maximized);
 
     ini_section(&w, "iwad_dirs");
     for (int i = 0; i < config->iwad_dirs.count; i++)

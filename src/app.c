@@ -2,6 +2,7 @@
 #include "install.h"
 #include "titlebar.h"
 #include "wad.h"
+#include "window_state.h"
 
 #include <stdarg.h>
 
@@ -277,6 +278,7 @@ void app_stop_game(App *app, bool force)
 
 void app_poll(App *app)
 {
+    window_state_commit(app->window, &app->config, false);
     int code = 0;
     int64_t seconds = 0;
     if (!game_finished(&app->game, &code, &seconds))
@@ -309,7 +311,7 @@ void app_poll(App *app)
 
 bool app_busy(const App *app)
 {
-    return game_running(&app->game) || (app->status[0] && SDL_GetTicks() - app->status_ticks < 6000) ||
+    return game_running(&app->game) || window_state_pending() || (app->status[0] && SDL_GetTicks() - app->status_ticks < 6000) ||
            ui_wants_caret_blink();
 }
 
@@ -365,6 +367,8 @@ bool app_init(App *app, SDL_Window *window, SDL_Renderer *renderer)
 
 void app_shutdown(App *app)
 {
+    window_state_commit(app->window, &app->config, true);
+    config_save(&app->config);
     if (app->game.process) {
         SDL_DestroyProcess(app->game.process);
         app->game.process = NULL;
@@ -466,6 +470,7 @@ void app_handle_event(App *app, const SDL_Event *ev)
         dialog_result_free(r);
         return;
     }
+    window_state_track(app->window, &app->config, ev);
     switch (ev->type) {
     case SDL_EVENT_DROP_FILE:
         if (app_profile(app)) {
