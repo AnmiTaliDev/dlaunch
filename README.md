@@ -27,7 +27,7 @@ A build installed with `meson install --prefix <dir>` into a directory outside `
 
 ## AppImage
 
-Each release on GitHub includes an x86_64 AppImage. It is built on Ubuntu 22.04 with SDL3 and SDL3_ttf bundled and needs glibc 2.35 or newer. The install offer is not shown when running from the AppImage.
+Each release on GitHub includes an x86_64 AppImage. It is built on Ubuntu 22.04 with SDL3 and SDL3_ttf bundled and needs glibc 2.35 or newer. FreeType, HarfBuzz and curl are taken from the system. The install offer is not shown when running from the AppImage.
 
 To build one locally, with SDL3, SDL3_ttf, Meson and curl installed:
 
