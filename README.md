@@ -9,6 +9,7 @@ Launcher for Doom source ports.
 - pkg-config
 - SDL3 3.4 or newer
 - SDL3_ttf 3.2 or newer
+- curl at run time, for downloads from idgames
 
 ## Build
 
@@ -59,6 +60,10 @@ Files dropped on the window are added to the selected profile. A dropped IWAD re
 ## Screenshots
 
 The Media tab shows the demos and screenshots of every profile. Screenshots are read from the `screenshots` folder of the profile and from the profile folder itself, where the Chocolate family writes them. PNG and BMP files get a preview, PCX files are listed without one.
+
+## idgames
+
+The idgames tab searches the [idgames archive](https://www.doomworld.com/idgames/) by file name and folder. The file list (`fullsort.gz`) and the description of each file are downloaded with `curl` from public mirrors and kept in `idgames/` in the data folder. The file list is downloaded again when it is older than seven days or on Update file list. Downloaded archives are unpacked into `downloads/<name>` in the data folder, and their WAD, PK3 and DEH files can be added to the selected profile.
 
 ## Gamepad
 

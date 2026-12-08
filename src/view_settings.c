@@ -103,7 +103,7 @@ void view_settings(App *app, SDL_FRect area)
         { "Ctrl+N", "New profile" },
         { "F2", "Rename the selected profile" },
         { "Up, Down", "Select the previous or next profile" },
-        { "Ctrl+1 ... Ctrl+5", "Switch tabs" },
+        { "Ctrl+1 ... Ctrl+6", "Switch tabs" },
         { "Ctrl+Q", "Quit" },
     };
     for (size_t i = 0; i < SDL_arraysize(keys); i++) {

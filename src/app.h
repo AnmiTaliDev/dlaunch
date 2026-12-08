@@ -14,6 +14,7 @@ typedef enum {
     TAB_LIBRARY,
     TAB_PORTS,
     TAB_DEMOS,
+    TAB_IDGAMES,
     TAB_SETTINGS,
     TAB_COUNT
 } Tab;
@@ -102,6 +103,10 @@ void view_demos(App *app, SDL_FRect area);
 void view_shots(App *app, SDL_FRect area);
 void view_shots_invalidate(void);
 void view_media(App *app, SDL_FRect area);
+void view_idgames(App *app, SDL_FRect area);
+void view_idgames_poll(App *app);
+bool view_idgames_busy(void);
+void view_idgames_shutdown(void);
 void view_settings(App *app, SDL_FRect area);
 
 #endif

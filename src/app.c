@@ -9,7 +9,7 @@
 #include <stdarg.h>
 
 static const char *const tab_labels[TAB_COUNT] = {
-    "Launch", "IWADs & mods", "Ports", "Media", "Settings"
+    "Launch", "IWADs & mods", "Ports", "Media", "idgames", "Settings"
 };
 
 void app_status(App *app, bool error, const char *fmt, ...)
@@ -292,6 +292,7 @@ void app_stop_game(App *app, bool force)
 void app_poll(App *app)
 {
     window_state_commit(app->window, &app->config, false);
+    view_idgames_poll(app);
     int code = 0;
     int64_t seconds = 0;
     if (!game_finished(&app->game, &code, &seconds))
@@ -324,7 +325,7 @@ void app_poll(App *app)
 
 bool app_busy(const App *app)
 {
-    return game_running(&app->game) || window_state_pending() || (app->status[0] && SDL_GetTicks() - app->status_ticks < 6000) ||
+    return game_running(&app->game) || window_state_pending() || view_idgames_busy() || (app->status[0] && SDL_GetTicks() - app->status_ticks < 6000) ||
            ui_wants_caret_blink();
 }
 
@@ -395,6 +396,7 @@ void app_shutdown(App *app)
     config_free(&app->config);
     wad_cache_clear();
     images_shutdown();
+    view_idgames_shutdown();
 }
 
 static void handle_dialog(App *app, DialogResult *r)
@@ -694,6 +696,9 @@ void app_frame(App *app)
         break;
     case TAB_DEMOS:
         view_media(app, body);
+        break;
+    case TAB_IDGAMES:
+        view_idgames(app, body);
         break;
     case TAB_SETTINGS:
         view_settings(app, body);
