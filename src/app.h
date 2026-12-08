@@ -77,6 +77,7 @@ bool app_busy(const App *app);
 
 Profile *app_profile(App *app);
 Port *app_port(App *app, const Profile *profile);
+void app_set_tab(App *app, Tab tab);
 void app_select(App *app, int index);
 void app_select_id(App *app, const char *id);
 void app_profile_changed(App *app);

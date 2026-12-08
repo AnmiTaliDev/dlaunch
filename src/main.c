@@ -48,6 +48,9 @@ int main(int argc, char **argv)
         return 1;
     }
 
+    if (!SDL_InitSubSystem(SDL_INIT_GAMEPAD))
+        SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION, "Gamepads are not available: %s", SDL_GetError());
+
     SDL_Window *window = NULL;
     SDL_Renderer *renderer = NULL;
     SDL_WindowFlags flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_BORDERLESS | SDL_WINDOW_HIGH_PIXEL_DENSITY | SDL_WINDOW_HIDDEN;

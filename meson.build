@@ -29,6 +29,7 @@ sources = files(
     'src/launch.c',
     'src/dialogs.c',
     'src/font.c',
+    'src/gamepad.c',
     'src/ui.c',
     'src/titlebar.c',
     'src/window_state.c',

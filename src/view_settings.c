@@ -111,6 +111,22 @@ void view_settings(App *app, SDL_FRect area)
         ui_text(FONT_BODY, (SDL_FRect){ x + 200, y, w - 200, 24 }, keys[i][1], COLOR_TEXT2, ALIGN_LEFT);
         y += 28;
     }
+    y += 28;
+
+    ui_caption((SDL_FRect){ x, y, w, 24 }, "Gamepad", COLOR_TEXT2, ALIGN_LEFT);
+    y += 32;
+    static const char *const pad[][2] = {
+        { "A", "Play the selected profile, confirm a dialog" },
+        { "Start", "Play from any tab" },
+        { "B", "Go back, close a dialog or a list" },
+        { "D-pad up, down", "Select the previous or next profile" },
+        { "LB, RB", "Switch tabs" },
+    };
+    for (size_t i = 0; i < SDL_arraysize(pad); i++) {
+        ui_text(FONT_MONO_SMALL, (SDL_FRect){ x, y, 180, 24 }, pad[i][0], COLOR_TEXT, ALIGN_LEFT);
+        ui_text(FONT_BODY, (SDL_FRect){ x + 200, y, w - 200, 24 }, pad[i][1], COLOR_TEXT2, ALIGN_LEFT);
+        y += 28;
+    }
     y += 16;
     ui_text(FONT_SMALL, (SDL_FRect){ x, y, w, 20 }, "Files dropped on the window are added to the selected profile.", COLOR_TEXT3, ALIGN_LEFT);
     y += 20 + 32;

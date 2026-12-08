@@ -56,6 +56,10 @@ IWADs are searched in `DOOMWADDIR`, `DOOMWADPATH`, `$XDG_DATA_HOME/games/doom`, 
 
 Files dropped on the window are added to the selected profile. A dropped IWAD replaces the profile IWAD.
 
+## Gamepad
+
+A connected gamepad can switch tabs with LB and RB, select profiles with the D-pad, start the game with A or Start and go back with B. The full list is in Settings.
+
 ## Data
 
 Settings and profiles are stored in `$XDG_DATA_HOME/dlaunch` (`~/.local/share/dlaunch` by default). Each profile has its own folder with `profile.ini`, `saves/`, `demos/` and the last `levelstat.txt`. The game runs with the profile folder as its working directory. The window size, position and maximized state are kept in `dlaunch.ini`.

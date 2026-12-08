@@ -1,4 +1,5 @@
 #include "app.h"
+#include "gamepad.h"
 #include "install.h"
 #include "titlebar.h"
 #include "wad.h"
@@ -259,6 +260,16 @@ void app_launch(App *app, LaunchTarget target)
         SDL_MinimizeWindow(app->window);
 }
 
+void app_set_tab(App *app, Tab tab)
+{
+    if (app->tab == tab)
+        return;
+    app->tab = tab;
+    app->tab_scroll.offset = 0;
+    app->notice_open = false;
+    app->renaming = false;
+}
+
 void app_request_quit(App *app)
 {
     if (game_running(&app->game))
@@ -458,7 +469,7 @@ static void handle_shortcut(App *app, const SDL_KeyboardEvent *key)
     } else if (app->tab == TAB_LAUNCH && !ctrl && key->key == SDLK_DOWN && app->selected + 1 < app->profiles.count) {
         app_select(app, app->selected + 1);
     } else if (ctrl && key->key >= SDLK_1 && key->key < SDLK_1 + TAB_COUNT) {
-        app->tab = (Tab)(key->key - SDLK_1);
+        app_set_tab(app, (Tab)(key->key - SDLK_1));
     }
 }
 
@@ -471,6 +482,7 @@ void app_handle_event(App *app, const SDL_Event *ev)
         return;
     }
     window_state_track(app->window, &app->config, ev);
+    gamepad_handle_event(app, ev);
     switch (ev->type) {
     case SDL_EVENT_DROP_FILE:
         if (app_profile(app)) {
@@ -506,12 +518,8 @@ static void draw_header(App *app)
         for (char *c = upper; *c; c++)
             *c = (char)SDL_toupper((unsigned char)*c);
         float w = ui_text_width(FONT_PIXEL, upper) + 32;
-        if (ui_button(ui_id("tab", i), (SDL_FRect){ x, 0, w, 54 }, tab_labels[i], BUTTON_TAB, ICON_NONE, app->tab == (Tab)i, true)) {
-            app->tab = (Tab)i;
-            app->tab_scroll.offset = 0;
-            app->notice_open = false;
-            app->renaming = false;
-        }
+        if (ui_button(ui_id("tab", i), (SDL_FRect){ x, 0, w, 54 }, tab_labels[i], BUTTON_TAB, ICON_NONE, app->tab == (Tab)i, true))
+            app_set_tab(app, (Tab)i);
         x += w + 4;
     }
     titlebar_set_interactive(24 + logo_w + 32, x);
