@@ -18,6 +18,7 @@ sdl3_ttf = dependency('sdl3-ttf', version: '>=3.2')
 sources = files(
     'src/main.c',
     'src/app.c',
+    'src/archive.c',
     'src/util.c',
     'src/ini.c',
     'src/wad.c',
@@ -35,6 +36,7 @@ sources = files(
     'src/window_state.c',
     'src/icon.c',
     'src/images.c',
+    'src/inflate.c',
     'src/view_launch.c',
     'src/view_media.c',
     'src/view_shots.c',
