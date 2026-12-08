@@ -135,6 +135,13 @@ void launch_build_args(ArgList *args, const Profile *profile, const Port *port, 
     if (compat && compat->args[0])
         args_push_split(args, compat->args);
 
+    if (info->shotdir_flag) {
+        char dir[PATH_LEN];
+        profile_subdir(profile, "screenshots", dir, sizeof(dir));
+        args_push(args, info->shotdir_flag);
+        args_push(args, dir);
+    }
+
     if (target.kind == LAUNCH_DEMO) {
         args_push(args, "-playdemo");
         args_push(args, target.record->path);
@@ -246,6 +253,8 @@ bool game_start(Game *game, const Profile *profile, const ArgList *args, char *e
     profile_subdir(profile, "saves", dir, sizeof(dir));
     path_ensure_dir(dir);
     profile_subdir(profile, "demos", dir, sizeof(dir));
+    path_ensure_dir(dir);
+    profile_subdir(profile, "screenshots", dir, sizeof(dir));
     path_ensure_dir(dir);
     char levelstat[PATH_LEN];
     path_join(levelstat, sizeof(levelstat), profile->dir, "levelstat.txt");

@@ -1,5 +1,6 @@
 #include "app.h"
 #include "gamepad.h"
+#include "images.h"
 #include "install.h"
 #include "titlebar.h"
 #include "wad.h"
@@ -8,7 +9,7 @@
 #include <stdarg.h>
 
 static const char *const tab_labels[TAB_COUNT] = {
-    "Launch", "IWADs & mods", "Ports", "Demos", "Settings"
+    "Launch", "IWADs & mods", "Ports", "Media", "Settings"
 };
 
 void app_status(App *app, bool error, const char *fmt, ...)
@@ -267,6 +268,7 @@ void app_set_tab(App *app, Tab tab)
     app->tab = tab;
     app->tab_scroll.offset = 0;
     app->notice_open = false;
+    app->shot_open = false;
     app->renaming = false;
 }
 
@@ -338,6 +340,7 @@ bool app_init(App *app, SDL_Window *window, SDL_Renderer *renderer)
     SDL_zerop(app);
     app->window = window;
     app->renderer = renderer;
+    images_init(renderer);
     app->selected = -1;
     app->drag_mod = -1;
 
@@ -391,6 +394,7 @@ void app_shutdown(App *app)
     library_free(&app->library);
     config_free(&app->config);
     wad_cache_clear();
+    images_shutdown();
 }
 
 static void handle_dialog(App *app, DialogResult *r)
@@ -551,6 +555,10 @@ static void draw_modal(App *app)
         SDL_snprintf(body, sizeof(body), "\"%s\" and its saves and demos will be deleted.", p ? p->name : "");
         break;
     }
+    case MODAL_DELETE_SHOT:
+        str_copy(title, sizeof(title), "Delete screenshot");
+        SDL_snprintf(body, sizeof(body), "%s will be deleted.", path_basename(app->modal_path));
+        break;
     case MODAL_DELETE_DEMO:
         str_copy(title, sizeof(title), "Delete demo");
         SDL_snprintf(body, sizeof(body), "%s will be deleted.", path_basename(app->modal_path));
@@ -604,6 +612,12 @@ static void draw_modal(App *app)
                 }
                 app_select(app, SDL_min(index, app->profiles.count - 1));
             }
+            break;
+        case MODAL_DELETE_SHOT:
+            if (!SDL_RemovePath(app->modal_path))
+                app_status(app, true, "Cannot delete screenshot: %s", SDL_GetError());
+            images_forget(app->modal_path);
+            view_shots_invalidate();
             break;
         case MODAL_DELETE_DEMO:
             if (!SDL_RemovePath(app->modal_path))
@@ -659,6 +673,7 @@ void app_frame(App *app)
 
     ui.modal = app->modal != MODAL_NONE;
     ui_begin_frame();
+    images_begin_frame();
     SDL_SetRenderDrawColor(app->renderer, COLOR_BG.r, COLOR_BG.g, COLOR_BG.b, 255);
     SDL_RenderClear(app->renderer);
 
@@ -678,7 +693,7 @@ void app_frame(App *app)
         view_ports(app, body);
         break;
     case TAB_DEMOS:
-        view_demos(app, body);
+        view_media(app, body);
         break;
     case TAB_SETTINGS:
         view_settings(app, body);

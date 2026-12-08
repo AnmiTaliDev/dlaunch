@@ -12,7 +12,7 @@ add_project_arguments(cc.get_supported_arguments('-Wshadow', '-Wno-unused-parame
 
 datadir = get_option('prefix') / get_option('datadir')
 
-sdl3 = dependency('sdl3', version: '>=3.2')
+sdl3 = dependency('sdl3', version: '>=3.4')
 sdl3_ttf = dependency('sdl3-ttf', version: '>=3.2')
 
 sources = files(
@@ -34,7 +34,10 @@ sources = files(
     'src/titlebar.c',
     'src/window_state.c',
     'src/icon.c',
+    'src/images.c',
     'src/view_launch.c',
+    'src/view_media.c',
+    'src/view_shots.c',
     'src/view_library.c',
     'src/view_ports.c',
     'src/view_demos.c',

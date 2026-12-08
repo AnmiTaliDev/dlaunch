@@ -119,6 +119,7 @@ void view_settings(App *app, SDL_FRect area)
         { "A", "Play the selected profile, confirm a dialog" },
         { "Start", "Play from any tab" },
         { "B", "Go back, close a dialog or a list" },
+        { "D-pad left, right", "Previous or next screenshot" },
         { "D-pad up, down", "Select the previous or next profile" },
         { "LB, RB", "Switch tabs" },
     };

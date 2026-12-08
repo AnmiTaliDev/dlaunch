@@ -116,6 +116,43 @@ void demos_scan(RecordList *list, const Profile *profile)
         SDL_qsort(list->items + first, (size_t)(list->count - first), sizeof(Record), compare_newest);
 }
 
+static bool is_image(const char *name)
+{
+    return str_ends_with_ci(name, ".png") || str_ends_with_ci(name, ".bmp") || str_ends_with_ci(name, ".pcx");
+}
+
+static void scan_images(RecordList *list, const char *dir)
+{
+    StrList names = { 0 };
+    dir_list(dir, &names);
+    for (int i = 0; i < names.count; i++) {
+        if (!is_image(names.items[i]))
+            continue;
+        Record *r = push(list);
+        path_join(r->path, sizeof(r->path), dir, names.items[i]);
+        if (!path_is_file(r->path)) {
+            list->count--;
+            continue;
+        }
+        str_copy(r->title, sizeof(r->title), names.items[i]);
+        r->mtime = path_mtime(r->path);
+        r->size = path_size(r->path);
+        r->slot = -1;
+    }
+    strlist_clear(&names);
+}
+
+void shots_scan(RecordList *list, const Profile *profile)
+{
+    char dir[PATH_LEN];
+    profile_subdir(profile, "screenshots", dir, sizeof(dir));
+    int first = list->count;
+    scan_images(list, dir);
+    scan_images(list, profile->dir);
+    if (list->count - first > 1)
+        SDL_qsort(list->items + first, (size_t)(list->count - first), sizeof(Record), compare_newest);
+}
+
 static void read_field(const char *line, const char *tag, char *dst, size_t size)
 {
     dst[0] = '\0';

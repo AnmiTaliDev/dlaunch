@@ -20,6 +20,7 @@ typedef struct {
 
 void saves_scan(RecordList *list, const Profile *profile, PortFamily family);
 void demos_scan(RecordList *list, const Profile *profile);
+void shots_scan(RecordList *list, const Profile *profile);
 void records_clear(RecordList *list);
 
 bool levelstat_read(const char *path, LevelStat *out);

@@ -24,7 +24,8 @@ typedef enum {
     MODAL_DELETE_DEMO,
     MODAL_REMOVE_PORT,
     MODAL_QUIT_RUNNING,
-    MODAL_INSTALL
+    MODAL_INSTALL,
+    MODAL_DELETE_SHOT
 } ModalKind;
 
 typedef struct {
@@ -63,6 +64,9 @@ typedef struct {
     ScrollState side_scroll;
     ScrollState tab_scroll;
     bool notice_open;
+    bool media_shots;
+    bool shot_open;
+    char shot_path[PATH_LEN];
     int notice_index;
 } App;
 
@@ -95,6 +99,9 @@ void view_launch_footer(App *app, SDL_FRect area);
 void view_library(App *app, SDL_FRect area);
 void view_ports(App *app, SDL_FRect area);
 void view_demos(App *app, SDL_FRect area);
+void view_shots(App *app, SDL_FRect area);
+void view_shots_invalidate(void);
+void view_media(App *app, SDL_FRect area);
 void view_settings(App *app, SDL_FRect area);
 
 #endif

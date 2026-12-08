@@ -29,6 +29,7 @@ typedef struct {
     int compat_count;
     const PortOption *modes;
     int mode_count;
+    const char *shotdir_flag;
 } FamilyInfo;
 
 typedef struct {

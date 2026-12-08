@@ -38,15 +38,15 @@ static const PortOption woof_compat[] = {
 
 static const FamilyInfo families[FAMILY_COUNT] = {
     [FAMILY_GENERIC] = { "generic", "Generic", NULL, NULL, false, false, false,
-                         no_compat, COUNT(no_compat), single_mode, COUNT(single_mode) },
+                         no_compat, COUNT(no_compat), single_mode, COUNT(single_mode), NULL },
     [FAMILY_ZDOOM] = { "zdoom", "GZDoom family", "-savedir", "*.zds", false, true, false,
-                       no_compat, COUNT(no_compat), zdoom_modes, COUNT(zdoom_modes) },
+                       no_compat, COUNT(no_compat), zdoom_modes, COUNT(zdoom_modes), "-shotdir" },
     [FAMILY_DSDA] = { "dsda", "DSDA-Doom", "-save", "*.dsg", true, false, true,
-                      dsda_compat, COUNT(dsda_compat), single_mode, COUNT(single_mode) },
+                      dsda_compat, COUNT(dsda_compat), single_mode, COUNT(single_mode), "-shotdir" },
     [FAMILY_WOOF] = { "woof", "Woof family", "-save", "*.dsg", false, false, true,
-                      woof_compat, COUNT(woof_compat), single_mode, COUNT(single_mode) },
+                      woof_compat, COUNT(woof_compat), single_mode, COUNT(single_mode), "-shotdir" },
     [FAMILY_CHOCOLATE] = { "chocolate", "Chocolate family", "-savedir", "*.dsg", true, false, false,
-                           no_compat, COUNT(no_compat), single_mode, COUNT(single_mode) },
+                           no_compat, COUNT(no_compat), single_mode, COUNT(single_mode), NULL },
 };
 
 typedef struct {

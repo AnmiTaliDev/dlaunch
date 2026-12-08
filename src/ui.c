@@ -194,6 +194,18 @@ void ui_fill(SDL_FRect r, SDL_Color c)
     SDL_RenderFillRect(ui.renderer, &p);
 }
 
+void ui_image(SDL_Texture *texture, SDL_FRect r)
+{
+    float tw = 0;
+    float th = 0;
+    if (!texture || !SDL_GetTextureSize(texture, &tw, &th) || tw <= 0 || th <= 0 || r.w <= 0 || r.h <= 0)
+        return;
+    float k = SDL_min(r.w / tw, r.h / th);
+    SDL_FRect fit = { r.x + (r.w - tw * k) / 2, r.y + (r.h - th * k) / 2, tw * k, th * k };
+    SDL_FRect p = to_pixels(fit);
+    SDL_RenderTexture(ui.renderer, texture, NULL, &p);
+}
+
 void ui_frame(SDL_FRect r, float width, SDL_Color top_left, SDL_Color bottom_right)
 {
     ui_fill((SDL_FRect){ r.x, r.y, r.w, width }, top_left);

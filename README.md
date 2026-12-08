@@ -7,7 +7,7 @@ Launcher for Doom source ports.
 - C11 compiler (GCC or Clang)
 - Meson 1.0 or newer and Ninja
 - pkg-config
-- SDL3 3.2 or newer
+- SDL3 3.4 or newer
 - SDL3_ttf 3.2 or newer
 
 ## Build
@@ -48,7 +48,7 @@ On first start dlaunch searches `PATH` for known ports. Other executables can be
 | Chocolate | Chocolate Doom, Crispy Doom | `-savedir`, load with `-loadgame <slot>` | no | no |
 | Generic | any other port | port default | no | no |
 
-All families receive `-iwad`, `-file`, `-deh`, `-warp`, `-skill`, `-fast`, `-respawn`, `-nomonsters`, `-record` and `-playdemo`.
+All families receive `-iwad`, `-file`, `-deh`, `-warp`, `-skill`, `-fast`, `-respawn`, `-nomonsters`, `-record` and `-playdemo`. The GZDoom, DSDA-Doom and Woof families also receive `-shotdir` pointing to the `screenshots` folder of the profile.
 
 ## IWADs and mods
 
@@ -56,13 +56,17 @@ IWADs are searched in `DOOMWADDIR`, `DOOMWADPATH`, `$XDG_DATA_HOME/games/doom`, 
 
 Files dropped on the window are added to the selected profile. A dropped IWAD replaces the profile IWAD.
 
+## Screenshots
+
+The Media tab shows the demos and screenshots of every profile. Screenshots are read from the `screenshots` folder of the profile and from the profile folder itself, where the Chocolate family writes them. PNG and BMP files get a preview, PCX files are listed without one.
+
 ## Gamepad
 
 A connected gamepad can switch tabs with LB and RB, select profiles with the D-pad, start the game with A or Start and go back with B. The full list is in Settings.
 
 ## Data
 
-Settings and profiles are stored in `$XDG_DATA_HOME/dlaunch` (`~/.local/share/dlaunch` by default). Each profile has its own folder with `profile.ini`, `saves/`, `demos/` and the last `levelstat.txt`. The game runs with the profile folder as its working directory. The window size, position and maximized state are kept in `dlaunch.ini`.
+Settings and profiles are stored in `$XDG_DATA_HOME/dlaunch` (`~/.local/share/dlaunch` by default). Each profile has its own folder with `profile.ini`, `saves/`, `demos/`, `screenshots/` and the last `levelstat.txt`. The game runs with the profile folder as its working directory. The window size, position and maximized state are kept in `dlaunch.ini`.
 
 ## Acknowledgments
 

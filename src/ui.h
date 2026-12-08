@@ -140,6 +140,7 @@ bool ui_wants_caret_blink(void);
 Uint64 ui_id(const char *name, int index);
 
 void ui_fill(SDL_FRect r, SDL_Color c);
+void ui_image(SDL_Texture *texture, SDL_FRect r);
 void ui_frame(SDL_FRect r, float width, SDL_Color top_left, SDL_Color bottom_right);
 void ui_raised(SDL_FRect r, SDL_Color fill);
 void ui_sunken(SDL_FRect r, SDL_Color fill);
