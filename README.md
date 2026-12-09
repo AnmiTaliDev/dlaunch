@@ -53,7 +53,7 @@ All families receive `-iwad`, `-file`, `-deh`, `-warp`, `-skill`, `-fast`, `-res
 
 ## IWADs and mods
 
-IWADs are searched in `DOOMWADDIR`, `DOOMWADPATH`, `$XDG_DATA_HOME/games/doom`, `/usr/local/share/games/doom`, `/usr/share/games/doom`, `/usr/local/share/doom`, `/usr/share/doom` and in folders added on the IWADs & mods tab. The start map list is read from the map lumps of the IWAD, of enabled WAD files and from `maps/*.wad` entries in PK3 and ZIP files.
+IWADs are searched in `DOOMWADDIR`, `DOOMWADPATH`, `$XDG_DATA_HOME/games/doom`, `/usr/local/share/games/doom`, `/usr/share/games/doom`, `/usr/local/share/doom`, `/usr/share/doom` in Steam libraries (including the ones listed in `libraryfolders.vdf`) and in `~/GOG Games`, where folders of games with Doom, Heretic, Hexen, Strife, Hacx or Chex in the name are searched up to three levels deep, and in folders added on the IWADs & mods tab. The start map list is read from the map lumps of the IWAD, of enabled WAD files and from `maps/*.wad` entries in PK3 and ZIP files.
 
 Files dropped on the window are added to the selected profile. A dropped IWAD replaces the profile IWAD.
 

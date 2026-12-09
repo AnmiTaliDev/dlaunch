@@ -1,4 +1,5 @@
 #include "library.h"
+#include "stores.h"
 #include "wad.h"
 
 #include <SDL3/SDL.h>
@@ -103,6 +104,11 @@ static void system_dirs(StrList *dirs)
     push_dir(dirs, "/usr/local/share/doom");
     push_dir(dirs, "/usr/share/doom");
 #endif
+    StrList store_dirs = { 0 };
+    stores_iwad_dirs(&store_dirs);
+    for (int i = 0; i < store_dirs.count; i++)
+        push_dir(dirs, store_dirs.items[i]);
+    strlist_clear(&store_dirs);
 }
 
 static void add_iwad(Library *lib, const char *path)

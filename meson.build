@@ -26,6 +26,7 @@ sources = files(
     'src/config.c',
     'src/profile.c',
     'src/library.c',
+    'src/stores.c',
     'src/records.c',
     'src/launch.c',
     'src/dialogs.c',
