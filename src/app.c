@@ -144,6 +144,92 @@ void app_duplicate_profile(App *app)
     app_select_id(app, p->id);
 }
 
+static bool find_by_name(const StrList *paths, const char *name, char *dst, size_t size)
+{
+    for (int i = 0; i < paths->count; i++) {
+        if (SDL_strcasecmp(path_basename(paths->items[i]), name) == 0) {
+            str_copy(dst, size, paths->items[i]);
+            return true;
+        }
+    }
+    return false;
+}
+
+static bool find_in_downloads(const App *app, const char *name, char *dst, size_t size)
+{
+    char root[PATH_LEN];
+    path_join(root, sizeof(root), app->config.data_dir, "downloads");
+    StrList dirs = { 0 };
+    dir_list(root, &dirs);
+    bool found = false;
+    for (int i = 0; i < dirs.count && !found; i++) {
+        char dir[PATH_LEN];
+        path_join(dir, sizeof(dir), root, dirs.items[i]);
+        path_join(dst, size, dir, name);
+        found = path_is_file(dst);
+    }
+    strlist_clear(&dirs);
+    return found;
+}
+
+void app_export_profile(App *app)
+{
+    Profile *p = app_profile(app);
+    if (!p)
+        return;
+    char name[160];
+    str_copy(name, sizeof(name), p->name);
+    for (char *c = name; *c; c++)
+        if (*c == '/' || *c == '\\' || *c == ':')
+            *c = '_';
+    char file[PATH_LEN];
+    char location[PATH_LEN];
+    SDL_snprintf(file, sizeof(file), "%s.ini", name);
+    const char *home = SDL_GetUserFolder(SDL_FOLDER_HOME);
+    path_join(location, sizeof(location), home ? home : "", file);
+    dialog_open(app->window, DIALOG_EXPORT_PROFILE, 0, location);
+}
+
+void app_import_profile(App *app, const char *path)
+{
+    Profile *p = profile_import(&app->profiles, app->config.data_dir, path);
+    if (!p) {
+        app_status(app, true, "Cannot import: %s", SDL_GetError());
+        return;
+    }
+    int missing = 0;
+    if (p->iwad[0]) {
+        const char *name = path_basename(p->iwad);
+        char found[PATH_LEN];
+        bool ok = false;
+        for (int i = 0; i < app->library.iwad_count && !ok; i++) {
+            if (SDL_strcasecmp(path_basename(app->library.iwads[i].path), name) == 0) {
+                str_copy(found, sizeof(found), app->library.iwads[i].path);
+                ok = true;
+            }
+        }
+        str_copy(p->iwad, sizeof(p->iwad), ok ? found : name);
+        missing += ok ? 0 : 1;
+    }
+    for (int i = 0; i < p->mod_count; i++) {
+        char name[PATH_LEN];
+        char found[PATH_LEN];
+        str_copy(name, sizeof(name), path_basename(p->mods[i].path));
+        bool ok = find_by_name(&app->library.mods, name, found, sizeof(found)) || find_in_downloads(app, name, found, sizeof(found));
+        str_copy(p->mods[i].path, sizeof(p->mods[i].path), ok ? found : name);
+        missing += ok ? 0 : 1;
+    }
+    if (p->port[0] && !portlist_find(&app->config.ports, p->port))
+        str_copy(p->port, sizeof(p->port), app->config.ports.count > 0 ? app->config.ports.items[0].name : "");
+    profile_save(p);
+    app_select_id(app, p->id);
+    app->tab = TAB_LAUNCH;
+    if (missing > 0)
+        app_status(app, true, "Imported %s, %d file%s not found", p->name, missing, missing == 1 ? "" : "s");
+    else
+        app_status(app, false, "Imported %s", p->name);
+}
+
 void app_rescan_library(App *app)
 {
     library_scan(&app->library, &app->config.iwad_dirs, &app->config.mod_dirs);
@@ -466,6 +552,19 @@ static void handle_dialog(App *app, DialogResult *r)
             str_copy(p->port, sizeof(p->port), unique);
             app_profile_changed(app);
         }
+        break;
+    }
+    case DIALOG_IMPORT_PROFILE:
+        app_import_profile(app, r->files.items[0]);
+        break;
+    case DIALOG_EXPORT_PROFILE: {
+        Profile *p = app_profile(app);
+        if (!p)
+            break;
+        if (profile_export(p, r->files.items[0]))
+            app_status(app, false, "Exported %s", p->name);
+        else
+            app_status(app, true, "Cannot export: %s", SDL_GetError());
         break;
     }
     case DIALOG_SET_PORT_PATH:

@@ -90,6 +90,8 @@ void app_resort(App *app);
 void app_cycle_sort(App *app);
 void app_new_profile(App *app);
 void app_duplicate_profile(App *app);
+void app_export_profile(App *app);
+void app_import_profile(App *app, const char *path);
 void app_launch(App *app, LaunchTarget target);
 void app_status(App *app, bool error, const char *fmt, ...) SDL_PRINTF_VARARG_FUNC(3);
 void app_save_config(App *app);

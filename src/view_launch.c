@@ -89,8 +89,11 @@ static void draw_profiles(App *app, SDL_FRect area)
         ui_text(FONT_BODY, (SDL_FRect){ list.x, list.y, list.w, 40 }, "No matching profiles", COLOR_TEXT3, ALIGN_LEFT);
     ui_scroll_end(&app->profile_scroll, list, SDL_max(0.0f, cy + off - list.y - 4));
 
-    if (ui_button(ui_id("new-profile", 0), (SDL_FRect){ x, bottom, w, 40 }, "New profile", BUTTON_RAISED, ICON_PLUS, false, true))
+    float import_w = 100;
+    if (ui_button(ui_id("new-profile", 0), (SDL_FRect){ x, bottom, w - import_w - 8, 40 }, "New profile", BUTTON_RAISED, ICON_PLUS, false, true))
         app_new_profile(app);
+    if (ui_button(ui_id("import-profile", 0), (SDL_FRect){ x + w - import_w, bottom, import_w, 40 }, "Import", BUTTON_RAISED, ICON_NONE, false, true))
+        dialog_open(app->window, DIALOG_IMPORT_PROFILE, 0, NULL);
 }
 
 static void draw_title(App *app, Profile *p, SDL_FRect r)
@@ -126,7 +129,8 @@ static void draw_title(App *app, Profile *p, SDL_FRect r)
     float del_w = ui_text_width(FONT_BODY, "Delete") + 24;
     float dup_w = ui_text_width(FONT_BODY, "Duplicate") + 24;
     float ren_w = ui_text_width(FONT_BODY, "Rename") + 24;
-    float buttons = pin_w + del_w + dup_w + ren_w;
+    float exp_w = ui_text_width(FONT_BODY, "Export") + 24;
+    float buttons = pin_w + del_w + dup_w + exp_w + ren_w;
 
     ui_text(FONT_PIXEL_LARGE, (SDL_FRect){ r.x, r.y, r.w - buttons - 16, 32 }, p->name, COLOR_TEXT, ALIGN_LEFT);
     float x = r.x + r.w - buttons;
@@ -144,6 +148,9 @@ static void draw_title(App *app, Profile *p, SDL_FRect r)
     if (ui_button(ui_id("duplicate", 0), (SDL_FRect){ x, r.y, dup_w, 32 }, "Duplicate", BUTTON_FLAT, ICON_NONE, false, true))
         app_duplicate_profile(app);
     x += dup_w;
+    if (ui_button(ui_id("export-profile", 0), (SDL_FRect){ x, r.y, exp_w, 32 }, "Export", BUTTON_FLAT, ICON_NONE, false, true))
+        app_export_profile(app);
+    x += exp_w;
     if (ui_button(ui_id("delete-profile", 0), (SDL_FRect){ x, r.y, del_w, 32 }, "Delete", BUTTON_FLAT, ICON_NONE, false, true))
         app->modal = MODAL_DELETE_PROFILE;
 }

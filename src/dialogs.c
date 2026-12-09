@@ -12,6 +12,11 @@ static const SDL_DialogFileFilter mod_filters[] = {
     { "All files", "*" },
 };
 
+static const SDL_DialogFileFilter profile_filters[] = {
+    { "dlaunch profiles (ini)", "ini" },
+    { "All files", "*" },
+};
+
 static const SDL_DialogFileFilter iwad_filters[] = {
     { "IWAD files", "wad" },
     { "All files", "*" },
@@ -59,6 +64,12 @@ void dialog_open(SDL_Window *window, DialogKind kind, int tag, const char *defau
         break;
     case DIALOG_PICK_IWAD:
         SDL_ShowOpenFileDialog(on_result, req, window, iwad_filters, (int)SDL_arraysize(iwad_filters), loc, false);
+        break;
+    case DIALOG_IMPORT_PROFILE:
+        SDL_ShowOpenFileDialog(on_result, req, window, profile_filters, (int)SDL_arraysize(profile_filters), loc, false);
+        break;
+    case DIALOG_EXPORT_PROFILE:
+        SDL_ShowSaveFileDialog(on_result, req, window, profile_filters, (int)SDL_arraysize(profile_filters), loc);
         break;
     case DIALOG_ADD_IWAD_DIR:
     case DIALOG_ADD_MOD_DIR:

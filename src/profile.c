@@ -259,6 +259,70 @@ Profile *profile_duplicate(ProfileList *list, const char *data_dir, const Profil
     return p;
 }
 
+bool profile_export(const Profile *p, const char *path)
+{
+    IniWriter w = { 0 };
+    ini_section(&w, "dlaunch-profile");
+    ini_int(&w, "version", 1);
+
+    ini_section(&w, "profile");
+    ini_str(&w, "name", p->name);
+    ini_str(&w, "port", p->port);
+    ini_str(&w, "iwad", path_basename(p->iwad));
+    ini_int(&w, "skill", p->skill);
+    ini_str(&w, "map", p->map);
+    ini_str(&w, "mode", p->mode);
+    ini_str(&w, "compat", p->compat);
+    ini_bool(&w, "fast", p->fast);
+    ini_bool(&w, "respawn", p->respawn);
+    ini_bool(&w, "nomonsters", p->nomonsters);
+    ini_bool(&w, "record", p->record);
+    ini_str(&w, "args", p->args);
+    ini_str(&w, "tags", p->tags);
+
+    ini_section(&w, "mods");
+    for (int i = 0; i < p->mod_count; i++)
+        ini_str(&w, p->mods[i].enabled ? "on" : "off", path_basename(p->mods[i].path));
+    return ini_save(&w, path);
+}
+
+typedef struct {
+    Profile *profile;
+    bool valid;
+} ImportState;
+
+static void on_import_entry(void *userdata, const char *section, const char *key, const char *value)
+{
+    ImportState *state = userdata;
+    if (key && SDL_strcmp(section, "dlaunch-profile") == 0 && SDL_strcmp(key, "version") == 0)
+        state->valid = ini_parse_int(value) == 1;
+    else if (SDL_strcmp(section, "stats") != 0)
+        on_entry(state->profile, section, key, value);
+}
+
+Profile *profile_import(ProfileList *list, const char *data_dir, const char *path)
+{
+    Profile *p = profile_new_dir(data_dir);
+    if (!p)
+        return NULL;
+    ImportState state = { p, false };
+    if (!ini_parse_file(path, on_import_entry, &state) || !state.valid) {
+        path_remove_tree(p->dir);
+        profile_free(p);
+        SDL_SetError("%s is not a dlaunch profile", path_basename(path));
+        return NULL;
+    }
+    if (p->name[0] == '\0')
+        path_stem(p->name, sizeof(p->name), path);
+    p->favorite = false;
+    p->play_seconds = 0;
+    p->last_run = 0;
+    profile_save(p);
+    list_push(list, p);
+    profiles_sort(list);
+    return p;
+}
+
 void profile_delete(ProfileList *list, int index)
 {
     Profile *p = list->items[index];

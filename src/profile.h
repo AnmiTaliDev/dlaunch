@@ -70,6 +70,8 @@ Profile *profile_create(ProfileList *list, const char *data_dir, const char *nam
 Profile *profile_duplicate(ProfileList *list, const char *data_dir, const Profile *src);
 void profile_delete(ProfileList *list, int index);
 bool profile_save(const Profile *profile);
+bool profile_export(const Profile *profile, const char *path);
+Profile *profile_import(ProfileList *list, const char *data_dir, const char *path);
 
 void profile_subdir(const Profile *profile, const char *name, char *dst, size_t size);
 void profile_add_mod(Profile *profile, const char *path);

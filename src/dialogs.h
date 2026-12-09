@@ -11,7 +11,9 @@ typedef enum {
     DIALOG_ADD_IWAD_DIR,
     DIALOG_ADD_MOD_DIR,
     DIALOG_ADD_PORT,
-    DIALOG_SET_PORT_PATH
+    DIALOG_SET_PORT_PATH,
+    DIALOG_IMPORT_PROFILE,
+    DIALOG_EXPORT_PROFILE
 } DialogKind;
 
 typedef struct {

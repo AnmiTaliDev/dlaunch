@@ -61,6 +61,8 @@ Files dropped on the window are added to the selected profile. A dropped IWAD re
 
 A profile can be pinned, which keeps it at the top of the list, and can have tags that the search also matches. The Sort button next to the search cycles between name, last launch and play time.
 
+Export writes a profile to an `.ini` file with the port name, IWAD and file names, options, extra arguments and tags. Play time, saves and the pinned state are not exported. Import creates a new profile and looks the files up by name in the IWAD and mod folders and in downloads from idgames. Files that are not found are counted in the status message and shown as missing in the profile.
+
 ## Screenshots
 
 The Media tab shows the demos and screenshots of every profile. Screenshots are read from the `screenshots` folder of the profile and from the profile folder itself, where the Chocolate family writes them. PNG and BMP files get a preview, PCX files are listed without one.
