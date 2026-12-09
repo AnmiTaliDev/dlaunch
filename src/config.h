@@ -13,6 +13,7 @@ typedef struct {
     bool quit_after_launch;
     bool write_levelstat;
     bool install_declined;
+    int profile_sort;
     int window_x;
     int window_y;
     int window_w;

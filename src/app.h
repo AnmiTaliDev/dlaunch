@@ -86,6 +86,8 @@ void app_set_tab(App *app, Tab tab);
 void app_select(App *app, int index);
 void app_select_id(App *app, const char *id);
 void app_profile_changed(App *app);
+void app_resort(App *app);
+void app_cycle_sort(App *app);
 void app_new_profile(App *app);
 void app_duplicate_profile(App *app);
 void app_launch(App *app, LaunchTarget target);

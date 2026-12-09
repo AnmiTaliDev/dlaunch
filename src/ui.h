@@ -54,7 +54,8 @@ typedef enum {
     ICON_FOLDER,
     ICON_MINIMIZE,
     ICON_MAXIMIZE,
-    ICON_RESTORE
+    ICON_RESTORE,
+    ICON_STAR
 } IconKind;
 
 enum {

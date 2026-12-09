@@ -298,6 +298,23 @@ void ui_icon(IconKind icon, float x, float y, SDL_Color c)
         px(x + 12, y + 5, 2, 8, c);
         px(x + 6, y + 5, 8, 2, c);
         break;
+    case ICON_STAR: {
+        SDL_FColor fc = { c.r / 255.0f, c.g / 255.0f, c.b / 255.0f, c.a / 255.0f };
+        SDL_Vertex v[30];
+        float cx = x + 8;
+        float cy = y + 8.6f;
+        for (int i = 0; i < 10; i++) {
+            float radius_a = i % 2 == 0 ? 7.0f : 3.0f;
+            float radius_b = (i + 1) % 2 == 0 ? 7.0f : 3.0f;
+            float angle_a = -1.5707964f + (float)i * 0.62831855f;
+            float angle_b = -1.5707964f + (float)(i + 1) * 0.62831855f;
+            v[i * 3] = (SDL_Vertex){ { cx * ui.scale, cy * ui.scale }, fc, { 0, 0 } };
+            v[i * 3 + 1] = (SDL_Vertex){ { (cx + SDL_cosf(angle_a) * radius_a) * ui.scale, (cy + SDL_sinf(angle_a) * radius_a) * ui.scale }, fc, { 0, 0 } };
+            v[i * 3 + 2] = (SDL_Vertex){ { (cx + SDL_cosf(angle_b) * radius_b) * ui.scale, (cy + SDL_sinf(angle_b) * radius_b) * ui.scale }, fc, { 0, 0 } };
+        }
+        SDL_RenderGeometry(ui.renderer, NULL, v, 30, NULL, 0);
+        break;
+    }
     case ICON_MINIMIZE:
         px(x + 3, y + 11, 10, 2, c);
         break;

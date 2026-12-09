@@ -5,6 +5,13 @@
 
 #define SKILL_COUNT 5
 
+typedef enum {
+    SORT_NAME,
+    SORT_RECENT,
+    SORT_PLAYED,
+    SORT_COUNT
+} ProfileSort;
+
 typedef struct {
     char path[PATH_LEN];
     bool enabled;
@@ -36,6 +43,8 @@ typedef struct {
     bool nomonsters;
     bool record;
     char args[512];
+    char tags[96];
+    bool favorite;
     int64_t play_seconds;
     int64_t last_run;
     LevelStat stat;
@@ -45,11 +54,16 @@ typedef struct {
     Profile **items;
     int count;
     int cap;
+    ProfileSort sort;
 } ProfileList;
 
 void profiles_load(ProfileList *list, const char *data_dir);
 void profiles_free(ProfileList *list);
 void profiles_sort(ProfileList *list);
+const char *profile_sort_id(ProfileSort sort);
+const char *profile_sort_label(ProfileSort sort);
+ProfileSort profile_sort_from_id(const char *id);
+bool profile_matches(const Profile *profile, const char *query);
 int profiles_index_of(const ProfileList *list, const char *id);
 
 Profile *profile_create(ProfileList *list, const char *data_dir, const char *name);

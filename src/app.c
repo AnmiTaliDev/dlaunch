@@ -79,6 +79,24 @@ void app_profile_changed(App *app)
     app->records_dirty = true;
 }
 
+void app_resort(App *app)
+{
+    Profile *p = app_profile(app);
+    char id[64] = "";
+    if (p)
+        str_copy(id, sizeof(id), p->id);
+    profiles_sort(&app->profiles);
+    app->selected = p ? profiles_index_of(&app->profiles, id) : -1;
+}
+
+void app_cycle_sort(App *app)
+{
+    app->profiles.sort = (ProfileSort)(((int)app->profiles.sort + 1) % SORT_COUNT);
+    app->config.profile_sort = (int)app->profiles.sort;
+    app_save_config(app);
+    app_resort(app);
+}
+
 static void fill_defaults(App *app, Profile *p)
 {
     if (app->config.ports.count > 0)
@@ -250,6 +268,7 @@ void app_launch(App *app, LaunchTarget target)
     SDL_Log("Started: %s", cmd);
     p->last_run = time_now();
     profile_save(p);
+    app_resort(app);
     app_status(app, false, "Running %s", p->name);
     if (app->config.quit_after_launch) {
         SDL_DestroyProcess(app->game.process);
@@ -307,6 +326,7 @@ void app_poll(App *app)
         if (levelstat_read(path, &stat))
             p->stat = stat;
         profile_save(p);
+        app_resort(app);
     }
     app->records_dirty = true;
     if (app->modal == MODAL_QUIT_RUNNING)
@@ -365,6 +385,7 @@ bool app_init(App *app, SDL_Window *window, SDL_Renderer *renderer)
     if (!existed)
         first_run_setup(app);
     app_rescan_library(app);
+    app->profiles.sort = (ProfileSort)app->config.profile_sort;
     profiles_load(&app->profiles, data_dir);
     if (app->profiles.count == 0) {
         Profile *p = profile_create(&app->profiles, data_dir, "Default");

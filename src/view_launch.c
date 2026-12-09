@@ -10,17 +10,6 @@ static const char *const skill_long[SKILL_COUNT] = {
     "Nightmare! · -skill 5",
 };
 
-static bool matches_search(const Profile *p, const char *search)
-{
-    if (!search[0])
-        return true;
-    size_t n = SDL_strlen(search);
-    for (const char *s = p->name; *s; s++)
-        if (SDL_strncasecmp(s, search, n) == 0)
-            return true;
-    return false;
-}
-
 static void profile_subtitle(App *app, const Profile *p, char *dst, size_t size)
 {
     int enabled = 0;
@@ -50,7 +39,10 @@ static void draw_profiles(App *app, SDL_FRect area)
     ui_text(FONT_MONO_SMALL, (SDL_FRect){ x, y, w, 24 }, count, COLOR_TEXT3, ALIGN_RIGHT);
     y += 24 + 16;
 
-    ui_text_input(ui_id("search", 0), (SDL_FRect){ x, y, w, 40 }, app->search, sizeof(app->search), "Find profile", FONT_BODY, ICON_SEARCH);
+    float sort_w = 92;
+    ui_text_input(ui_id("search", 0), (SDL_FRect){ x, y, w - sort_w - 8, 40 }, app->search, sizeof(app->search), "Find profile", FONT_BODY, ICON_SEARCH);
+    if (ui_button(ui_id("sort-profiles", 0), (SDL_FRect){ x + w - sort_w, y, sort_w, 40 }, profile_sort_label(app->profiles.sort), BUTTON_RAISED, ICON_NONE, false, true))
+        app_cycle_sort(app);
     y += 40 + 16;
 
     float bottom = area.y + area.h - 16 - 40;
@@ -60,7 +52,7 @@ static void draw_profiles(App *app, SDL_FRect area)
     int shown = 0;
     for (int i = 0; i < app->profiles.count; i++) {
         Profile *p = app->profiles.items[i];
-        if (!matches_search(p, app->search))
+        if (!profile_matches(p, app->search))
             continue;
         shown++;
         SDL_FRect row = { list.x, cy, list.w, 56 };
@@ -78,7 +70,17 @@ static void draw_profiles(App *app, SDL_FRect area)
         }
         char sub[256];
         profile_subtitle(app, p, sub, sizeof(sub));
-        ui_text(FONT_BODY, (SDL_FRect){ row.x + 12, row.y + 8, row.w - 24, 20 }, p->name, COLOR_TEXT, ALIGN_LEFT);
+        float name_w = row.w - 24;
+        if (p->favorite) {
+            ui_icon(ICON_STAR, row.x + row.w - 28, row.y + 6, COLOR_ACCENT_LIGHT);
+            name_w -= 24;
+        }
+        if (p->tags[0]) {
+            float tags_w = SDL_min(ui_text_width(FONT_SMALL, p->tags), name_w * 0.4f);
+            ui_text(FONT_SMALL, (SDL_FRect){ row.x + 12 + name_w - tags_w, row.y + 10, tags_w, 18 }, p->tags, COLOR_TEXT3, ALIGN_RIGHT);
+            name_w -= tags_w + 8;
+        }
+        ui_text(FONT_BODY, (SDL_FRect){ row.x + 12, row.y + 8, name_w, 20 }, p->name, COLOR_TEXT, ALIGN_LEFT);
         ui_text(FONT_MONO_SMALL, (SDL_FRect){ row.x + 12, row.y + 28, row.w - 24, 16 }, sub, COLOR_TEXT2, ALIGN_LEFT);
         if (clicked && !selected)
             app_select(app, i);
@@ -109,12 +111,9 @@ static void draw_title(App *app, Profile *p, SDL_FRect r)
         } else if (res & EDIT_SUBMIT || save) {
             str_trim(app->rename_buf);
             if (app->rename_buf[0]) {
-                char id_copy[64];
-                str_copy(id_copy, sizeof(id_copy), p->id);
                 str_copy(p->name, sizeof(p->name), app->rename_buf);
                 app_profile_changed(app);
-                profiles_sort(&app->profiles);
-                app->selected = profiles_index_of(&app->profiles, id_copy);
+                app_resort(app);
             }
             app->renaming = false;
             ui.focus = 0;
@@ -123,11 +122,34 @@ static void draw_title(App *app, Profile *p, SDL_FRect r)
         return;
     }
 
+    float pin_w = ui_text_width(FONT_BODY, p->favorite ? "Unpin" : "Pin") + 24 + 16 + 8;
     float del_w = ui_text_width(FONT_BODY, "Delete") + 24;
     float dup_w = ui_text_width(FONT_BODY, "Duplicate") + 24;
     float ren_w = ui_text_width(FONT_BODY, "Rename") + 24;
-    float buttons = del_w + dup_w + ren_w;
+    float buttons = pin_w + del_w + dup_w + ren_w;
 
+    ui_text(FONT_PIXEL_LARGE, (SDL_FRect){ r.x, r.y, r.w - buttons - 16, 32 }, p->name, COLOR_TEXT, ALIGN_LEFT);
+    float x = r.x + r.w - buttons;
+    if (ui_button(ui_id("pin-profile", 0), (SDL_FRect){ x, r.y, pin_w, 32 }, p->favorite ? "Unpin" : "Pin", BUTTON_FLAT, ICON_STAR, false, true)) {
+        p->favorite = !p->favorite;
+        app_profile_changed(app);
+        app_resort(app);
+    }
+    x += pin_w;
+    if (ui_button(ui_id("rename-start", 0), (SDL_FRect){ x, r.y, ren_w, 32 }, "Rename", BUTTON_FLAT, ICON_NONE, false, true)) {
+        app->renaming = true;
+        str_copy(app->rename_buf, sizeof(app->rename_buf), p->name);
+    }
+    x += ren_w;
+    if (ui_button(ui_id("duplicate", 0), (SDL_FRect){ x, r.y, dup_w, 32 }, "Duplicate", BUTTON_FLAT, ICON_NONE, false, true))
+        app_duplicate_profile(app);
+    x += dup_w;
+    if (ui_button(ui_id("delete-profile", 0), (SDL_FRect){ x, r.y, del_w, 32 }, "Delete", BUTTON_FLAT, ICON_NONE, false, true))
+        app->modal = MODAL_DELETE_PROFILE;
+}
+
+static void draw_tags(App *app, Profile *p, SDL_FRect r)
+{
     char meta[128] = "";
     char played[48];
     format_playtime(played, sizeof(played), p->play_seconds);
@@ -139,21 +161,15 @@ static void draw_title(App *app, Profile *p, SDL_FRect r)
         str_copy(meta, sizeof(meta), "never launched");
     }
     float meta_w = SDL_min(ui_text_width(FONT_MONO_SMALL, meta), 300.0f);
-    float title_w = r.w - buttons - meta_w - 16;
-    ui_text(FONT_PIXEL_LARGE, (SDL_FRect){ r.x, r.y, title_w, 32 }, p->name, COLOR_TEXT, ALIGN_LEFT);
-    float x = r.x + title_w + 16;
-    ui_text(FONT_MONO_SMALL, (SDL_FRect){ x, r.y, meta_w, 32 }, meta, COLOR_TEXT3, ALIGN_LEFT);
-    x = r.x + r.w - buttons;
-    if (ui_button(ui_id("rename-start", 0), (SDL_FRect){ x, r.y, ren_w, 32 }, "Rename", BUTTON_FLAT, ICON_NONE, false, true)) {
-        app->renaming = true;
-        str_copy(app->rename_buf, sizeof(app->rename_buf), p->name);
+    ui_text(FONT_MONO_SMALL, (SDL_FRect){ r.x + r.w - meta_w, r.y, meta_w, r.h }, meta, COLOR_TEXT3, ALIGN_RIGHT);
+    SDL_FRect input = { r.x, r.y, r.w - meta_w - 16, r.h };
+    int res = ui_text_input(ui_id("tags", 0), input, p->tags, sizeof(p->tags), "Tags, separated by commas", FONT_SMALL, ICON_NONE);
+    if (res & EDIT_CHANGED)
+        app_profile_changed(app);
+    if (res & (EDIT_SUBMIT | EDIT_CANCEL)) {
+        ui.focus = 0;
+        SDL_StopTextInput(ui.window);
     }
-    x += ren_w;
-    if (ui_button(ui_id("duplicate", 0), (SDL_FRect){ x, r.y, dup_w, 32 }, "Duplicate", BUTTON_FLAT, ICON_NONE, false, true))
-        app_duplicate_profile(app);
-    x += dup_w;
-    if (ui_button(ui_id("delete-profile", 0), (SDL_FRect){ x, r.y, del_w, 32 }, "Delete", BUTTON_FLAT, ICON_NONE, false, true))
-        app->modal = MODAL_DELETE_PROFILE;
 }
 
 typedef struct {
@@ -609,6 +625,8 @@ void view_launch(App *app, SDL_FRect area)
     float y = main.y + 24 - off;
 
     draw_title(app, p, (SDL_FRect){ x, y, w, 32 });
+    y += 32 + 12;
+    draw_tags(app, p, (SDL_FRect){ x, y, w, 32 });
     y += 32 + 24;
     draw_port_iwad(app, p, (SDL_FRect){ x, y, w, 92 }, &ids);
     y += 92 + 24;

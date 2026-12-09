@@ -59,6 +59,10 @@ static void on_entry(void *userdata, const char *section, const char *key, const
         p->record = ini_parse_bool(value);
     else if (SDL_strcmp(key, "args") == 0)
         str_copy(p->args, sizeof(p->args), value);
+    else if (SDL_strcmp(key, "tags") == 0)
+        str_copy(p->tags, sizeof(p->tags), value);
+    else if (SDL_strcmp(key, "favorite") == 0)
+        p->favorite = ini_parse_bool(value);
     else if (SDL_strcmp(key, "play_seconds") == 0)
         p->play_seconds = ini_parse_int(value);
     else if (SDL_strcmp(key, "last_run") == 0)
@@ -124,10 +128,17 @@ void profiles_free(ProfileList *list)
     SDL_zerop(list);
 }
 
-static int SDLCALL compare_profiles(const void *a, const void *b)
+static int SDLCALL compare_profiles(void *userdata, const void *a, const void *b)
 {
+    ProfileSort sort = *(const ProfileSort *)userdata;
     const Profile *x = *(const Profile *const *)a;
     const Profile *y = *(const Profile *const *)b;
+    if (x->favorite != y->favorite)
+        return x->favorite ? -1 : 1;
+    if (sort == SORT_RECENT && x->last_run != y->last_run)
+        return x->last_run > y->last_run ? -1 : 1;
+    if (sort == SORT_PLAYED && x->play_seconds != y->play_seconds)
+        return x->play_seconds > y->play_seconds ? -1 : 1;
     int c = SDL_strcasecmp(x->name, y->name);
     return c ? c : SDL_strcmp(x->id, y->id);
 }
@@ -135,7 +146,48 @@ static int SDLCALL compare_profiles(const void *a, const void *b)
 void profiles_sort(ProfileList *list)
 {
     if (list->count > 1)
-        SDL_qsort(list->items, (size_t)list->count, sizeof(Profile *), compare_profiles);
+        SDL_qsort_r(list->items, (size_t)list->count, sizeof(Profile *), compare_profiles, &list->sort);
+}
+
+static const struct {
+    const char *id;
+    const char *label;
+} sort_modes[SORT_COUNT] = {
+    [SORT_NAME] = { "name", "Name" },
+    [SORT_RECENT] = { "recent", "Recent" },
+    [SORT_PLAYED] = { "played", "Played" },
+};
+
+const char *profile_sort_id(ProfileSort sort)
+{
+    return sort_modes[sort >= 0 && sort < SORT_COUNT ? sort : SORT_NAME].id;
+}
+
+const char *profile_sort_label(ProfileSort sort)
+{
+    return sort_modes[sort >= 0 && sort < SORT_COUNT ? sort : SORT_NAME].label;
+}
+
+ProfileSort profile_sort_from_id(const char *id)
+{
+    for (int i = 0; i < SORT_COUNT; i++)
+        if (SDL_strcmp(sort_modes[i].id, id) == 0)
+            return (ProfileSort)i;
+    return SORT_NAME;
+}
+
+static bool contains_ci(const char *text, const char *needle, size_t len)
+{
+    for (const char *s = text; *s; s++)
+        if (SDL_strncasecmp(s, needle, len) == 0)
+            return true;
+    return false;
+}
+
+bool profile_matches(const Profile *profile, const char *query)
+{
+    size_t len = SDL_strlen(query);
+    return len == 0 || contains_ci(profile->name, query, len) || contains_ci(profile->tags, query, len);
 }
 
 int profiles_index_of(const ProfileList *list, const char *id)
@@ -232,6 +284,8 @@ bool profile_save(const Profile *p)
     ini_bool(&w, "nomonsters", p->nomonsters);
     ini_bool(&w, "record", p->record);
     ini_str(&w, "args", p->args);
+    ini_str(&w, "tags", p->tags);
+    ini_bool(&w, "favorite", p->favorite);
     ini_int(&w, "play_seconds", p->play_seconds);
     ini_int(&w, "last_run", p->last_run);
 

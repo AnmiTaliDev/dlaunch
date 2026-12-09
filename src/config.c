@@ -1,5 +1,6 @@
 #include "config.h"
 #include "ini.h"
+#include "profile.h"
 
 #include <SDL3/SDL.h>
 
@@ -57,6 +58,8 @@ static void on_entry(void *userdata, const char *section, const char *key, const
             c->write_levelstat = ini_parse_bool(value);
         else if (SDL_strcmp(key, "install_declined") == 0)
             c->install_declined = ini_parse_bool(value);
+        else if (SDL_strcmp(key, "profile_sort") == 0)
+            c->profile_sort = profile_sort_from_id(value);
         else if (SDL_strcmp(key, "last_profile") == 0)
             str_copy(c->last_profile, sizeof(c->last_profile), value);
     }
@@ -88,6 +91,7 @@ bool config_save(const Config *config)
     ini_bool(&w, "quit_after_launch", config->quit_after_launch);
     ini_bool(&w, "write_levelstat", config->write_levelstat);
     ini_bool(&w, "install_declined", config->install_declined);
+    ini_str(&w, "profile_sort", profile_sort_id((ProfileSort)config->profile_sort));
     ini_str(&w, "last_profile", config->last_profile);
 
     ini_section(&w, "window");

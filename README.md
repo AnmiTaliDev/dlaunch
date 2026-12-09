@@ -57,6 +57,10 @@ IWADs are searched in `DOOMWADDIR`, `DOOMWADPATH`, `$XDG_DATA_HOME/games/doom`, 
 
 Files dropped on the window are added to the selected profile. A dropped IWAD replaces the profile IWAD.
 
+## Profiles
+
+A profile can be pinned, which keeps it at the top of the list, and can have tags that the search also matches. The Sort button next to the search cycles between name, last launch and play time.
+
 ## Screenshots
 
 The Media tab shows the demos and screenshots of every profile. Screenshots are read from the `screenshots` folder of the profile and from the profile folder itself, where the Chocolate family writes them. PNG and BMP files get a preview, PCX files are listed without one.
